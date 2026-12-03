@@ -26,5 +26,24 @@ data class DeviceSnapshot(
      * null si la lectura falló. Lista vacía: el ajuste vino vacío.
      */
     val accessibilityServices: List<String>?,
+    /**
+     * Paquetes registrados como NotificationListenerService activo.
+     * null si la lista no se pudo leer. Vacía: la lectura funcionó y no hay ninguno.
+     */
+    val notificationListeners: List<String>?,
+    /**
+     * Administradores activos del dispositivo.
+     * null si la lista no se pudo leer. Vacía: la lectura funcionó y no hay ninguno.
+     */
+    val deviceAdmins: List<DeviceAdminSight>?,
     val observedAtEpochMillis: Long,
+)
+
+/**
+ * Un administrador activo. [systemApp] es null cuando el sistema no dejó ver
+ * si el paquete es de sistema. Eso no se cuenta como de sistema.
+ */
+data class DeviceAdminSight(
+    val packageName: String,
+    val systemApp: Boolean?,
 )

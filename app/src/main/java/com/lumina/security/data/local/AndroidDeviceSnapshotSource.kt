@@ -1,11 +1,16 @@
 package com.lumina.security.data.local
 
 import android.app.KeyguardManager
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.provider.Settings
+import com.lumina.security.core.model.DeviceAdminSight
 import com.lumina.security.core.model.DeviceSnapshot
 import com.lumina.security.domain.DeviceSnapshotSource
 import java.io.IOException
@@ -35,6 +40,8 @@ class AndroidDeviceSnapshotSource(
             userCertificateSubjects = readUserCertificateSubjects(),
             accessibilityEnabled = readSecureFlag(Settings.Secure.ACCESSIBILITY_ENABLED),
             accessibilityServices = readAccessibilityServices(),
+            notificationListeners = readNotificationListeners(),
+            deviceAdmins = readDeviceAdmins(),
             observedAtEpochMillis = nowMillis(),
         )
     }
@@ -98,6 +105,50 @@ class AndroidDeviceSnapshotSource(
             .filter { it.isNotEmpty() }
             .distinct()
             .sorted()
+    } catch (_: SecurityException) {
+        null
+    }
+
+    private fun readNotificationListeners(): List<String>? = try {
+        // The platform jar does not expose Settings.Secure.ENABLED_NOTIFICATION_LISTENERS.
+        // The setting key has been stable since the listener API.
+        val raw = Settings.Secure.getString(
+            context.contentResolver,
+            "enabled_notification_listeners",
+        )
+        raw.orEmpty()
+            .split(':')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .map { token ->
+                ComponentName.unflattenFromString(token)?.packageName ?: token
+            }
+            .distinct()
+            .sorted()
+    } catch (_: SecurityException) {
+        null
+    }
+
+    private fun readDeviceAdmins(): List<DeviceAdminSight>? = try {
+        val manager = context.getSystemService(DevicePolicyManager::class.java) ?: return null
+        val active = manager.activeAdmins ?: return emptyList()
+        active.map { component ->
+            DeviceAdminSight(
+                packageName = component.packageName,
+                systemApp = systemAppOrNull(component.packageName),
+            )
+        }.distinctBy { it.packageName }.sortedBy { it.packageName }
+    } catch (_: SecurityException) {
+        null
+    } catch (_: RuntimeException) {
+        null
+    }
+
+    private fun systemAppOrNull(packageName: String): Boolean? = try {
+        val info = context.packageManager.getApplicationInfo(packageName, 0)
+        (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
     } catch (_: SecurityException) {
         null
     }

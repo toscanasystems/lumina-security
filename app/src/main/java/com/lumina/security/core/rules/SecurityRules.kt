@@ -2,6 +2,8 @@ package com.lumina.security.core.rules
 
 object SecurityRules {
     val defaults: List<SecurityRule> = listOf(
+        NotificationListenersRule,
+        DeviceAdminsRule,
         AndroidVersionRule,
         SecurityPatchRule,
         SecureLockRule,

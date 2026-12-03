@@ -30,7 +30,7 @@ class FalsePositiveRegressionTest {
         assertTrue(others.all { it.severity == Severity.OK })
         val score = RiskScoreCalculator.calculate(findings)
         assertEquals(36, score.uncappedSum)
-        assertEquals(8, score.score)
+        assertEquals(6, score.score)
         assertFalse(findings.any { it.id.contains("composite") || it.id.contains("vpn_certificate") })
     }
 
@@ -91,9 +91,12 @@ class FalsePositiveRegressionTest {
         val score = RiskScoreCalculator.calculate(listOf(version, adb, accessibility))
         assertEquals(listOf(66, 44, 44), score.contributions.map { it.points })
         assertEquals(154, score.uncappedSum)
-        assertEquals(34, score.score)
-        assertEquals("34 de 100", score.shownLabel())
-        assertEquals("Suma interna 154 de 452.", score.internalSumLabel())
+        assertEquals(26, score.score)
+        assertEquals("26 de 100", score.shownLabel())
+        assertEquals(
+            "Suma interna 154 de ${SecurityRules.theoreticalMaximum}.",
+            score.internalSumLabel(),
+        )
         org.junit.Assert.assertNotEquals(100, score.score)
     }
 
@@ -115,8 +118,8 @@ class FalsePositiveRegressionTest {
             val ceiling = rule.ceiling()
             assertEquals(ceiling.id, ceiling.points().toLong(), score.pointsFor(ceiling.id).toLong())
         }
-        assertEquals(452, SecurityRules.theoreticalMaximum)
-        assertEquals(452, score.uncappedSum)
+        assertEquals(SecurityRules.theoreticalMaximum, score.uncappedSum)
+        assertEquals(score.theoreticalMaximum, score.uncappedSum)
         assertEquals(100, score.score)
         assertEquals("100 de 100", score.shownLabel())
     }

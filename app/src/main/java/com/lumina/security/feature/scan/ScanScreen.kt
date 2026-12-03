@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 private val checks = listOf(
+    "Lectura de notificaciones",
+    "Administradores del dispositivo",
     "Versión de Android",
     "Nivel del parche de seguridad",
     "Bloqueo seguro del dispositivo",
@@ -56,7 +58,7 @@ fun ScanScreen(
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
-                    text = "Nueve comprobaciones, en el teléfono. Sin red y sin permisos sensibles.",
+                    text = "Once comprobaciones, en el teléfono. Sin red y sin permisos sensibles.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

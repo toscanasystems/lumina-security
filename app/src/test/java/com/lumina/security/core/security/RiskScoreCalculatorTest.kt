@@ -42,8 +42,8 @@ class RiskScoreCalculatorTest {
         assertEquals(100, part.confidencePercent)
         assertEquals(84, part.points)
         assertEquals(84, score.uncappedSum)
-        assertEquals(19, score.score)
-        assertEquals("19 de 100", score.shownLabel())
+        assertEquals(14, score.score)
+        assertEquals("14 de 100", score.shownLabel())
         assertNotEquals(100, score.score)
     }
 
@@ -58,8 +58,8 @@ class RiskScoreCalculatorTest {
         )
         assertEquals(listOf(44, 44, 44), score.contributions.map { it.points })
         assertEquals(132, score.uncappedSum)
-        assertEquals(29, score.score)
-        assertEquals("29 de 100", score.shownLabel())
+        assertEquals(22, score.score)
+        assertEquals("22 de 100", score.shownLabel())
         assertNotEquals(100, score.score)
     }
 
@@ -77,9 +77,9 @@ class RiskScoreCalculatorTest {
         assertEquals(44, high.uncappedSum)
         assertEquals(30, medium.uncappedSum)
         assertEquals(17, low.uncappedSum)
-        assertEquals(10, high.score)
-        assertEquals(7, medium.score)
-        assertEquals(4, low.score)
+        assertEquals(7, high.score)
+        assertEquals(5, medium.score)
+        assertEquals(3, low.score)
     }
 
     @Test
@@ -97,7 +97,7 @@ class RiskScoreCalculatorTest {
         assertEquals(44, forward.pointsFor("adb"))
         assertEquals(4, forward.pointsFor("note"))
         assertEquals(81, forward.uncappedSum)
-        assertEquals(18, forward.score)
+        assertEquals(13, forward.score)
     }
 
     @Test
@@ -109,8 +109,8 @@ class RiskScoreCalculatorTest {
             listOf(sample("lock", Severity.HIGH, Confidence.HIGH, Exposure.HIGH)),
         )
         assertEquals(33, unsure.uncappedSum)
-        assertEquals(7, unsure.score)
-        assertEquals(19, sure.score)
+        assertEquals(5, unsure.score)
+        assertEquals(14, sure.score)
         assertTrue(unsure.score < sure.score)
     }
 

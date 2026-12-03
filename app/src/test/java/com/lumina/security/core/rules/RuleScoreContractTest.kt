@@ -17,8 +17,11 @@ class RuleScoreContractTest {
     fun ceilingComesFromTheRuleDeclaration() {
         val fromRules = SecurityRules.defaults.sumOf { it.ceiling().points() }
         assertEquals(fromRules, SecurityRules.theoreticalMaximum)
-        assertEquals(452, SecurityRules.theoreticalMaximum)
-        assertEquals(9, SecurityRules.defaults.map { it.id }.distinct().size)
+        val deviceHealth = SecurityRules.defaults
+            .filter { !it.id.startsWith("privacy.") }
+            .sumOf { it.ceiling().points() }
+        assertTrue(SecurityRules.theoreticalMaximum > deviceHealth)
+        assertEquals(11, SecurityRules.defaults.map { it.id }.distinct().size)
     }
 
     @Test

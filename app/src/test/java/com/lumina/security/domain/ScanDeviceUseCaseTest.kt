@@ -18,6 +18,8 @@ class ScanDeviceUseCaseTest {
         assertEquals(1, source.reads)
         assertEquals(
             listOf(
+                CheckId.NOTIFICATION_LISTENERS,
+                CheckId.DEVICE_ADMINS,
                 CheckId.ANDROID_VERSION,
                 CheckId.SECURITY_PATCH,
                 CheckId.SECURE_LOCK,
@@ -35,7 +37,7 @@ class ScanDeviceUseCaseTest {
     @Test
     fun everyFindingHasTheRequiredFieldsAndDoesNotClaimInfection() {
         val findings = ScanDeviceUseCase(CountingSource(testSnapshot(sdkInt = 23))).execute()
-        assertEquals(9, findings.size)
+        assertEquals(11, findings.size)
         findings.forEach { finding ->
             assertTrue(finding.id.isNotBlank())
             assertTrue(finding.title.isNotBlank())
