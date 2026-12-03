@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es-GT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lúmina — Auditoría local de seguridad para Android</title>
+  <meta name="description" content="Lúmina revisa la configuración de seguridad de tu teléfono Android, en el propio dispositivo. No es un antivirus y no detecta Pegasus.">
+  <link rel="canonical" href="https://luminagt.app/">
+  <meta property="og:title" content="Lúmina — Auditoría local de seguridad para Android">
+  <meta property="og:description" content="Detecta riesgos. Protege tu privacidad. Recupera el control. El análisis ocurre en el teléfono. No es un antivirus y no detecta Pegasus.">
+  <meta property="og:url" content="https://luminagt.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_GT">
+  <meta name="theme-color" content="#0E6B62">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">Auditoría local</p>
+    <h1>Lúmina</h1>
+    <p class="slogan">Detecta riesgos. Protege tu privacidad. Recupera el control.</p>
+    <p class="lede">Revisa nueve ajustes de seguridad de un teléfono Android y explica cada resultado. El análisis se queda en el dispositivo.</p>
+  </header>
+
+  <main>
+    <section id="que-hace" aria-labelledby="que-hace-titulo">
+      <h2 id="que-hace-titulo">Qué hace</h2>
+      <p>Lúmina es una auditoría local de la configuración de seguridad del dispositivo. Lee ajustes que el sistema ya expone, les asigna una puntuación explicable y guarda el historial cifrado en el teléfono.</p>
+      <p>Es código abierto. No sustituye una revisión profesional del dispositivo.</p>
+    </section>
+
+    <section id="que-revisa" aria-labelledby="que-revisa-titulo">
+      <h2 id="que-revisa-titulo">Qué revisa</h2>
+      <ol class="checks">
+        <li>Versión de Android</li>
+        <li>Parche de seguridad</li>
+        <li>Bloqueo de pantalla</li>
+        <li>Opciones de desarrollador</li>
+        <li>Depuración ADB</li>
+        <li>VPN activa</li>
+        <li>Certificados de usuario</li>
+        <li>Servicios de accesibilidad</li>
+        <li>Desarrollador con depuración inalámbrica</li>
+      </ol>
+    </section>
+
+    <section id="que-no-hace" aria-labelledby="que-no-hace-titulo">
+      <h2 id="que-no-hace-titulo">Qué no hace</h2>
+      <ul>
+        <li>No lee mensajes, contactos, cámara, micrófono ni ubicación.</li>
+        <li>No inspecciona el tráfico de red.</li>
+        <li>No enumera las aplicaciones instaladas.</li>
+        <li>No confirma infecciones.</li>
+        <li>No detecta Pegasus ni otras herramientas de vigilancia.</li>
+        <li>No es un antivirus y no afirma que el teléfono esté limpio.</li>
+      </ul>
+    </section>
+
+    <section id="privacidad" aria-labelledby="privacidad-titulo">
+      <h2 id="privacidad-titulo">Privacidad</h2>
+      <p>Todo el análisis ocurre en el dispositivo. Lúmina no tiene servidores para recibir resultados, no incluye telemetría y no incluye rastreadores.</p>
+      <p>El único permiso es <code>ACCESS_NETWORK_STATE</code>. Sirve para ver si la red activa usa una VPN. No muestra el tráfico.</p>
+    </section>
+
+    <section id="descarga" aria-labelledby="descarga-titulo">
+      <h2 id="descarga-titulo">Descarga</h2>
+      <div class="downloads">
+        <a class="button button-active" id="install-android" href="https://github.com/toscanasystems/lumina-security/releases/latest/download/lumina.apk">Instalar desde aquí (Android)</a>
+        <button class="button button-pending" type="button" disabled>Instalar desde Google Play <span class="pending">Pendiente</span></button>
+        <button class="button button-pending" type="button" disabled>Instalar desde App Store <span class="pending">Pendiente</span></button>
+        <button class="button button-pending" type="button" disabled>Instalar desde HarmonyOS <span class="pending">Pendiente</span></button>
+      </div>
+      <p class="note">Los botones con la etiqueta Pendiente todavía no tienen tienda. No son enlaces.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/toscanasystems/lumina-security">Repositorio en GitHub</a>
+    <a href="https://github.com/toscanasystems/lumina-security/blob/main/docs/PRIVACIDAD.md">Política de privacidad</a>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
