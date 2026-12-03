@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lúmina">
+  <circle cx="32" cy="32" r="32" fill="#0E6B62"/>
+  <path fill="#F4F7F6" d="M32 14c1.6 7 8 11 8 18s-5 13-8 17c-3-4-8-10-8-17s6.4-11 8-18z"/>
+  <path fill="#D7F3EE" d="M32 22c.9 4.5 4.5 7 4.5 11.5S33.7 41 32 43.5c-1.7-2.5-4.5-5.5-4.5-10S31.1 26.5 32 22z"/>
+</svg>

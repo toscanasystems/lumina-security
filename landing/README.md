@@ -2,7 +2,7 @@
 
 El orden completo de publicación, incluida la release del APK, está en [docs/PUBLICACION.md](../docs/PUBLICACION.md).
 
-Sitio estático de una sola página. No tiene dependencias ni paso de compilación. Los archivos son `index.html`, `styles.css` y `script.js`.
+Sitio estático de una sola página. No tiene dependencias ni paso de compilación. El texto describe dos capas: quién puede verte (notificaciones y administradores del dispositivo) y la salud del dispositivo (nueve comprobaciones). Una sola puntuación cubre las once. Los archivos son `index.html`, `styles.css`, `script.js` y `logo.svg`. La marca es un disco verde `#0E6B62` con la misma llama de luz del icono de la aplicación.
 
 La URL canónica es [https://luminagt.app/](https://luminagt.app/). El dominio `luminagt.app` está previsto en Cloudflare. Los dominios `.app` exigen HTTPS. Esta página solo usa enlaces `https://`.
 

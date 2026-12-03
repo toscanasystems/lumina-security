@@ -1,6 +1,5 @@
 const APK_URL = "https://github.com/toscanasystems/lumina-security/releases/latest/download/lumina.apk";
 
-const installAndroid = document.getElementById("install-android");
-if (installAndroid) {
-  installAndroid.href = APK_URL;
-}
+document.querySelectorAll("[data-apk]").forEach((node) => {
+  node.href = APK_URL;
+});
