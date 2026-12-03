@@ -1,5 +1,7 @@
 # Lúmina
 
+[![Android](https://github.com/toscanasystems/lumina-security/actions/workflows/android.yml/badge.svg)](https://github.com/toscanasystems/lumina-security/actions/workflows/android.yml)
+
 Auditoría local de la configuración de seguridad de un dispositivo Android.
 
 **Detecta riesgos. Protege tu privacidad. Recupera el control.**
@@ -38,6 +40,8 @@ Los umbrales de versión y de antigüedad del parche son una heurística local, 
 - No envía el análisis fuera del dispositivo. Cada análisis se guarda cifrado en el almacenamiento privado: fecha, versión, puntuación, suma interna, máximo teórico y, por hallazgo, identificador, severidad, confianza, exposición y aporte. La evidencia no se guarda. Se conservan los últimos 30. Si el archivo no se puede descifrar, no se reescribe ni se borra: se puede dejar intacto o iniciar otro, y el anterior se renombra. La pantalla del análisis actual sigue en memoria.
 
 ## Privacidad
+
+El detalle de qué se lee, qué no, el permiso y el historial está en [docs/PRIVACIDAD.md](docs/PRIVACIDAD.md).
 
 La copia de seguridad y la extracción a la nube están desactivadas. No hay dependencia de red ni SDK de analítica.
 
