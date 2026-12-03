@@ -1,0 +1,210 @@
+package com.lumina.security.feature.scan
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.lumina.security.core.history.ScanComparer
+import com.lumina.security.core.history.ScanRecord
+import com.lumina.security.core.security.ProductLimits
+import com.lumina.security.core.security.RiskScoreCalculator
+import com.lumina.security.domain.HistoryAccessException
+import com.lumina.security.domain.ScanDeviceUseCase
+import com.lumina.security.domain.ScanHistoryStore
+import com.lumina.security.domain.devCauseChain
+import com.lumina.security.domain.historySaveNote
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
+
+class ScanViewModel(
+    private val scanDevice: ScanDeviceUseCase,
+    private val history: ScanHistoryStore,
+    private val appVersion: String,
+    private val clock: () -> Long = { System.currentTimeMillis() },
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(ScanUiState())
+    val uiState: StateFlow<ScanUiState> = _uiState.asStateFlow()
+    private val startingNewHistory = AtomicBoolean(false)
+
+    fun analyze() {
+        if (_uiState.value.phase == ScanPhase.Running) return
+        _uiState.value = _uiState.value.copy(
+            destination = LuminaDestination.Scan,
+            phase = ScanPhase.Running,
+            errorMessage = null,
+            selectedId = null,
+        )
+        viewModelScope.launch {
+            val outcome = runCatching {
+                withContext(Dispatchers.Default) { scanDevice.execute() }
+            }
+            val recorded = outcome.getOrNull()?.let { findings ->
+                val score = RiskScoreCalculator.calculate(findings)
+                score to recordHistory(findings, score)
+            }
+            _uiState.update { state ->
+                outcome.fold(
+                    onSuccess = { findings ->
+                        val (score, historyResult) = recorded ?: return@fold state
+                        val stillOnScan = state.destination == LuminaDestination.Scan
+                        state.copy(
+                            phase = ScanPhase.Done,
+                            findings = findings,
+                            score = score,
+                            comparison = historyResult.comparison,
+                            historyNote = historyResult.note,
+                            historyRecovery = historyResult.recovery,
+                            errorMessage = null,
+                            destination = if (stillOnScan) LuminaDestination.Findings else state.destination,
+                        )
+                    },
+                    onFailure = {
+                        state.copy(
+                            phase = ScanPhase.Failed,
+                            errorMessage = "No se pudo leer la configuración local del dispositivo.",
+                        )
+                    },
+                )
+            }
+        }
+    }
+
+    private suspend fun recordHistory(
+        findings: List<com.lumina.security.core.model.Finding>,
+        score: com.lumina.security.core.security.RiskScore,
+    ): RecordedHistory = withContext(Dispatchers.IO) {
+        val record = ScanRecord.from(findings, score, clock(), appVersion)
+        val previous = try {
+            history.loadAll().maxByOrNull { it.recordedAtEpochMillis }
+        } catch (error: HistoryAccessException) {
+            logHistory(error)
+            return@withContext RecordedHistory(
+                comparison = null,
+                note = "${historySaveNote(error.failure)} ${ProductLimits.HISTORY_UNREADABLE}",
+                recovery = HistoryRecovery.Choose,
+            )
+        } catch (_: Exception) {
+            return@withContext RecordedHistory(
+                comparison = null,
+                note = "No se pudo leer el historial local. Este análisis no se guardó, para no borrar el anterior.",
+                recovery = HistoryRecovery.Choose,
+            )
+        }
+        val comparison = previous?.let { ScanComparer.compare(it, record) }
+        try {
+            history.save(record)
+        } catch (error: HistoryAccessException) {
+            logHistory(error)
+            return@withContext RecordedHistory(
+                comparison = comparison,
+                note = historySaveNote(error.failure),
+            )
+        } catch (error: Exception) {
+            Log.w("LuminaHistory", "WRITE ${error.devCauseChain()}")
+            return@withContext RecordedHistory(
+                comparison = comparison,
+                note = historySaveNote(com.lumina.security.domain.HistoryFailure.WRITE),
+            )
+        }
+        RecordedHistory(
+            comparison = comparison,
+            note = if (previous == null) ProductLimits.FIRST_SCAN_HISTORY else null,
+            recovery = HistoryRecovery.None,
+        )
+    }
+
+    fun keepUnreadableHistory() {
+        _uiState.update { state ->
+            if (state.historyRecovery != HistoryRecovery.Choose) state
+            else state.copy(
+                historyRecovery = HistoryRecovery.Kept,
+                historyNote = ProductLimits.HISTORY_KEPT,
+            )
+        }
+    }
+
+    fun startNewHistory() {
+        val snapshot = _uiState.value
+        if (snapshot.historyRecovery == HistoryRecovery.None || snapshot.findings.isEmpty()) return
+        if (!startingNewHistory.compareAndSet(false, true)) return
+        viewModelScope.launch {
+            val archived = withContext(Dispatchers.IO) {
+                runCatching { history.archiveUnreadable(clock()) }
+            }
+            val archivedName = archived.getOrNull()
+            if (archivedName == null) {
+                startingNewHistory.set(false)
+                _uiState.update {
+                    it.copy(historyNote = "No se pudo apartar el historial ilegible. El archivo no se borró.")
+                }
+                return@launch
+            }
+            val saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    history.save(
+                        ScanRecord.from(snapshot.findings, snapshot.score, clock(), appVersion),
+                    )
+                }
+            }
+            startingNewHistory.set(false)
+            _uiState.update { state ->
+                if (saved.isSuccess) {
+                    state.copy(
+                        comparison = null,
+                        historyRecovery = HistoryRecovery.None,
+                        historyNote = ProductLimits.historyRestarted(archivedName),
+                    )
+                } else {
+                    state.copy(
+                        historyRecovery = HistoryRecovery.None,
+                        historyNote = "El historial anterior se conservó como $archivedName y ya no se puede leer. Este análisis no se pudo guardar en el nuevo.",
+                    )
+                }
+            }
+        }
+    }
+
+    fun openSettings() {
+        _uiState.update { it.copy(destination = LuminaDestination.Settings) }
+    }
+
+    fun openFindings() {
+        if (_uiState.value.findings.isEmpty()) return
+        _uiState.update { it.copy(destination = LuminaDestination.Findings, selectedId = null) }
+    }
+
+    fun openFinding(id: String) {
+        _uiState.update { it.copy(destination = LuminaDestination.Detail, selectedId = id) }
+    }
+
+    fun onBack() {
+        _uiState.update { state ->
+            when (state.destination) {
+                LuminaDestination.Detail -> state.copy(
+                    destination = LuminaDestination.Findings,
+                    selectedId = null,
+                )
+                LuminaDestination.Findings,
+                LuminaDestination.Settings,
+                LuminaDestination.Scan,
+                -> state.copy(destination = LuminaDestination.Dashboard)
+                LuminaDestination.Dashboard -> state
+            }
+        }
+    }
+}
+
+private fun logHistory(error: HistoryAccessException) {
+    Log.w("LuminaHistory", "${error.failure} ${error.devCauseChain()}")
+}
+
+private data class RecordedHistory(
+    val comparison: com.lumina.security.core.history.ScanComparison?,
+    val note: String?,
+    val recovery: HistoryRecovery = HistoryRecovery.None,
+)

@@ -1,0 +1,94 @@
+package com.lumina.security.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lumina.security.feature.dashboard.DashboardScreen
+import com.lumina.security.feature.findings.FindingDetailScreen
+import com.lumina.security.feature.findings.FindingsScreen
+import com.lumina.security.feature.scan.LuminaDestination
+import com.lumina.security.feature.scan.ScanScreen
+import com.lumina.security.feature.scan.ScanViewModel
+import com.lumina.security.feature.settings.SettingsScreen
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LuminaHost(viewModel: ScanViewModel) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    BackHandler(enabled = state.destination != LuminaDestination.Dashboard) {
+        viewModel.onBack()
+    }
+    Scaffold(
+        topBar = {
+            if (state.destination != LuminaDestination.Dashboard) {
+                TopAppBar(
+                    title = { Text(titleFor(state.destination)) },
+                    navigationIcon = {
+                        IconButton(onClick = viewModel::onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Atrás",
+                            )
+                        }
+                    },
+                )
+            }
+        },
+    ) { padding ->
+        Box(
+            Modifier
+                .padding(padding)
+                .fillMaxSize(),
+        ) {
+            when (state.destination) {
+                LuminaDestination.Dashboard -> DashboardScreen(
+                    hasFindings = state.findings.isNotEmpty(),
+                    onAnalyze = viewModel::analyze,
+                    onOpenFindings = viewModel::openFindings,
+                    onOpenSettings = viewModel::openSettings,
+                )
+                LuminaDestination.Scan -> ScanScreen(
+                    phase = state.phase,
+                    errorMessage = state.errorMessage,
+                    onRetry = viewModel::analyze,
+                )
+                LuminaDestination.Findings -> FindingsScreen(
+                    findings = state.findings,
+                    score = state.score,
+                    comparison = state.comparison,
+                    historyNote = state.historyNote,
+                    historyRecovery = state.historyRecovery,
+                    onKeepUnreadableHistory = viewModel::keepUnreadableHistory,
+                    onStartNewHistory = viewModel::startNewHistory,
+                    onOpenFinding = viewModel::openFinding,
+                )
+                LuminaDestination.Detail -> FindingDetailScreen(
+                    finding = state.findings.firstOrNull { it.id == state.selectedId },
+                    score = state.score,
+                )
+                LuminaDestination.Settings -> SettingsScreen()
+            }
+        }
+    }
+}
+
+private fun titleFor(destination: LuminaDestination): String = when (destination) {
+    LuminaDestination.Dashboard -> "Lúmina"
+    LuminaDestination.Scan -> "Análisis"
+    LuminaDestination.Findings -> "Hallazgos"
+    LuminaDestination.Detail -> "Hallazgo"
+    LuminaDestination.Settings -> "Acerca de"
+}

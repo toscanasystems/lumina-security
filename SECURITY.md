@@ -1,0 +1,61 @@
+# Seguridad de Lúmina
+
+Lúmina es un cliente local. No hay servidor, cuentas ni canal de telemetría. Un problema de seguridad aquí es un fallo de la propia aplicación: que lea de más, que filtre resultados o que afirme algo que no comprobó.
+
+## Alcance
+
+Dentro de alcance:
+
+- La aplicación lee datos para los que no hace falta un permiso peligroso.
+- Un hallazgo presenta como hecho algo que el código no leyó.
+- La aplicación pide red, identificadores o permisos peligrosos. El único permiso es `ACCESS_NETWORK_STATE`, justificado abajo.
+- Se puede hacer creer al usuario que Lúmina detectó malware o confirmó una infección.
+
+Fuera de alcance:
+
+- Detectar spyware, Pegasus u otros implantes. Lúmina no lo hace y un informe que lo pida se rechaza.
+- Vulnerabilidades del sistema operativo o del fabricante. La app solo muestra ajustes que el sistema ya expone.
+- El estado de seguridad del teléfono de quien reporta. Eso no es un defecto de Lúmina.
+
+## ACCESS_NETWORK_STATE
+
+Lúmina declara un solo permiso: `android.permission.ACCESS_NETWORK_STATE`.
+
+Es de nivel de protección normal. Se concede al instalar y no muestra un diálogo en tiempo de ejecución. No es un permiso peligroso y no otorga `INTERNET`.
+
+Lo usa una sola función, `AndroidDeviceSnapshotSource.readVpnActive`. Lee `ConnectivityManager.activeNetwork` y, si hay una red, `getNetworkCapabilities(network).hasTransport(TRANSPORT_VPN)`.
+
+Sin ese permiso, esas llamadas pueden lanzar `SecurityException` o no devolver la red. El hallazgo tendría que publicarse como no leído. El permiso existe para no tratar un fallo de lectura como «no hay VPN».
+
+No lee paquetes, DNS, el contenido del túnel ni el nombre de la aplicación que creó la VPN. No lista aplicaciones instaladas.
+
+La interfaz muestra esta limitación en los resultados y en Acerca de: la revisión solo mira la red activa. Una VPN que no sea esa red no aparece.
+
+## Historial local
+
+Cada análisis se escribe en `scan-history.bin`, dentro del almacenamiento privado de la app. El archivo va cifrado con AES-GCM. La clave se crea en Android Keystore, alias `lumina.scan_history`, con AES, modo GCM, sin relleno y `setRandomizedEncryptionRequired(true)`. No hay clave en el código ni en el archivo.
+
+Ese último parámetro hace que Keystore rechace un IV elegido por la app al cifrar (`Caller-provided IV not permitted`). En un SM-A566E con Android 17 la clave se creó y la carpeta privada era escribible, pero el archivo no apareció porque el cifrado pasaba su propio IV. Al cifrar, Lúmina deja que Keystore genere el IV y lo antepone al texto cifrado. Al descifrar sí se lo entrega. El fallo de clave, de cifrado, de escritura y de serialización se muestran con textos distintos.
+
+El primer byte del archivo es la versión del sobre (`HistoryFileFormat.CURRENT`, hoy 1). El resto es el IV y el texto cifrado. La marca `LUMINA1` va dentro del texto, y describe los campos, no el sobre. Un archivo escrito antes de ese byte —el del SM-A566E en la prueba del 2026-12-03— se sigue leyendo: el archivo entero es IV y texto cifrado. El siguiente guardado lo reescribe con el byte 1. Un byte futuro que esta versión no conoce no se reescribe.
+
+El texto cifrado solo contiene fecha, versión de la app, puntuación visible, suma interna, máximo teórico y, por hallazgo, identificador, severidad, confianza, exposición y aporte. No contiene evidencia, sujetos de certificados, nombres de servicios ni otros textos leídos del teléfono.
+
+No hay red en ese camino. La copia de seguridad y la extracción siguen excluyendo los archivos de la app.
+
+Se conservan los últimos 30 análisis (`HistoryPolicy.MAX_RECORDS`). Al superar el tope se elimina el registro más antiguo.
+
+Si el descifrado falla o Android Keystore no entrega la clave, la app sigue abriendo y el análisis nuevo no reescribe el archivo. Hay dos salidas, ambas con consentimiento: dejar el archivo ilegible intacto, o iniciar un historial nuevo. La segunda renombra el archivo anterior (`scan-history.bin.unread-<fecha>`) y avisa que ya no se puede leer. Ninguna de las dos lo borra por su cuenta.
+
+## Cómo reportar
+
+Cuando el código viva en un repositorio con avisos privados, usa ese canal. Hasta entonces, no publiques un informe con detalles de explotación en un issue abierto. Describe el impacto, la versión (`versionName` en `app/build.gradle.kts`) y los pasos, y espera una corrección antes de dar difusión.
+
+No hace falta demostrar un compromiso real de un dispositivo. Basta con un comportamiento de la app que rompa las garantías de arriba.
+
+## Qué se espera de un cambio
+
+- El análisis sigue siendo local.
+- No se añaden permisos, red, analítica ni identificadores publicitarios para “mejorar el informe”.
+- Si una lectura falla, el hallazgo lo dice con confianza baja. No se rellena el hueco con un valor supuesto.
+- Las limitaciones del hallazgo se mantienen: un ajuste sano no es una prueba de que no hay malware.
