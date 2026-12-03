@@ -5,7 +5,9 @@ import com.lumina.security.core.history.HistoryPolicy
 import com.lumina.security.core.history.ScanHistoryCodec
 import com.lumina.security.core.history.ScanRecord
 import com.lumina.security.domain.HistoryAccessException
+import com.lumina.security.domain.HistoryEraseResult
 import com.lumina.security.domain.HistoryFailure
+import com.lumina.security.domain.HistoryStock
 import com.lumina.security.domain.ScanHistoryStore
 import java.io.File
 
@@ -52,6 +54,49 @@ class FileScanHistoryStore(
             }
         }
         candidate.name
+    }
+
+    override fun historyStock(): HistoryStock = synchronized(lock) {
+        val targets = historyTargets()
+        if (targets.isEmpty()) return HistoryStock(analysisCount = 0, names = emptyList())
+        val count = if (!file.exists() || file.length() == 0L) {
+            0
+        } else {
+            try {
+                read().size
+            } catch (_: Exception) {
+                null
+            }
+        }
+        HistoryStock(analysisCount = count, names = targets.map { it.name })
+    }
+
+    override fun eraseHistory(): HistoryEraseResult = synchronized(lock) {
+        val deleted = ArrayList<String>()
+        val failed = ArrayList<String>()
+        var activeDeleted = false
+        for (target in historyTargets()) {
+            val active = target.absolutePath == file.absolutePath
+            if (target.delete()) {
+                deleted += target.name
+                if (active) activeDeleted = true
+            } else {
+                failed += target.name
+            }
+        }
+        HistoryEraseResult(deleted, failed, activeDeleted)
+    }
+
+    private fun historyTargets(): List<File> {
+        val found = ArrayList<File>()
+        if (file.exists() && file.length() > 0L) found += file
+        val parent = file.parentFile ?: return found
+        val prefix = "${file.name}.unread-"
+        parent.listFiles()
+            ?.filter { it.name.startsWith(prefix) }
+            ?.sortedBy { it.name }
+            ?.forEach { found += it }
+        return found
     }
 
     private fun read(): List<ScanRecord> {

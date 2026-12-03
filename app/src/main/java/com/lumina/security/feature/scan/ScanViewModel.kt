@@ -9,6 +9,7 @@ import com.lumina.security.core.security.ProductLimits
 import com.lumina.security.core.security.RiskScoreCalculator
 import com.lumina.security.domain.HistoryAccessException
 import com.lumina.security.domain.ScanDeviceUseCase
+import com.lumina.security.domain.summary
 import com.lumina.security.domain.ScanHistoryStore
 import com.lumina.security.domain.devCauseChain
 import com.lumina.security.domain.historySaveNote
@@ -170,7 +171,42 @@ class ScanViewModel(
     }
 
     fun openSettings() {
-        _uiState.update { it.copy(destination = LuminaDestination.Settings) }
+        _uiState.update { it.copy(destination = LuminaDestination.Settings, historyErasePrompt = false) }
+        refreshHistoryStock()
+    }
+
+    fun requestHistoryErase() {
+        if (!_uiState.value.historyStock.offersErase) return
+        _uiState.update { it.copy(historyErasePrompt = true) }
+    }
+
+    fun dismissHistoryErase() {
+        _uiState.update { it.copy(historyErasePrompt = false) }
+    }
+
+    fun confirmHistoryErase() {
+        if (!_uiState.value.historyErasePrompt) return
+        _uiState.update { it.copy(historyErasePrompt = false) }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) { history.eraseHistory() }
+            val stock = withContext(Dispatchers.IO) { history.historyStock() }
+            _uiState.update { state ->
+                state.copy(
+                    historyStock = stock,
+                    historyEraseNote = result.summary(),
+                    comparison = if (result.activeDeleted) null else state.comparison,
+                    historyRecovery = if (result.activeDeleted) HistoryRecovery.None else state.historyRecovery,
+                    historyNote = if (result.activeDeleted) null else state.historyNote,
+                )
+            }
+        }
+    }
+
+    private fun refreshHistoryStock() {
+        viewModelScope.launch {
+            val stock = withContext(Dispatchers.IO) { history.historyStock() }
+            _uiState.update { it.copy(historyStock = stock) }
+        }
     }
 
     fun openFindings() {

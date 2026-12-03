@@ -38,7 +38,7 @@ Cada análisis se escribe en el almacenamiento privado de la app, en `scan-histo
 
 Se conservan los últimos 30 análisis. Al superar ese número se elimina el registro más antiguo.
 
-La pantalla Acerca de no tiene un control para borrar el historial. El archivo sale del teléfono al desinstalar Lúmina o al borrar los datos de la app en los ajustes del sistema. Si un archivo no se puede descifrar, Lúmina no lo borra por su cuenta: se puede dejar intacto o iniciar un historial nuevo, y en ese caso el anterior se renombra.
+Acerca de permite borrar el historial. Antes de hacerlo muestra cuántos análisis hay guardados y pide confirmación. El borrado elimina `scan-history.bin` y los archivos archivados `scan-history.bin.unread-<fecha>`. La pantalla dice cuántos archivos se borraron y, si alguno no se pudo borrar, lo dice con su nombre. Si no hay historial, la acción no aparece. El archivo también sale del teléfono al desinstalar Lúmina o al borrar los datos de la app en los ajustes del sistema. Si un archivo no se puede descifrar, Lúmina no lo borra por su cuenta al guardar un análisis nuevo: se puede dejar intacto o iniciar un historial nuevo, y en ese caso el anterior se renombra.
 
 ## Puntuación
 

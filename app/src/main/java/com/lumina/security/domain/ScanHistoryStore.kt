@@ -12,6 +12,58 @@ interface ScanHistoryStore {
      * No lo borra ni lo reescribe. Devuelve el nombre nuevo.
      */
     fun archiveUnreadable(archivedAtEpochMillis: Long): String
+
+    fun historyStock(): HistoryStock
+
+    fun eraseHistory(): HistoryEraseResult
+}
+
+data class HistoryStock(
+    val analysisCount: Int?,
+    val names: List<String>,
+) {
+    val offersErase: Boolean get() = names.isNotEmpty()
+}
+
+data class HistoryEraseResult(
+    val deletedNames: List<String>,
+    val failedNames: List<String>,
+    val activeDeleted: Boolean,
+) {
+    val fullyDeleted: Boolean get() = failedNames.isEmpty() && deletedNames.isNotEmpty()
+}
+
+fun HistoryStock.confirmText(): String {
+    if (!offersErase) return "No hay historial guardado."
+    val archived = names.count { ".unread-" in it }
+    val analyses = when (analysisCount) {
+        null -> "El historial no se puede leer."
+        0 -> null
+        1 -> "Hay 1 análisis guardado."
+        else -> "Hay $analysisCount análisis guardados."
+    }
+    val archives = when (archived) {
+        0 -> null
+        1 -> "Hay 1 archivo archivado."
+        else -> "Hay $archived archivos archivados."
+    }
+    val files = if (names.size == 1) "Hay 1 archivo para borrar." else "Hay ${names.size} archivos para borrar."
+    return if (analysisCount == null) {
+        "$analyses $files"
+    } else {
+        listOfNotNull(analyses, archives).joinToString(" ").ifBlank { files }
+    }
+}
+
+fun HistoryEraseResult.summary(): String {
+    val deleted = when (deletedNames.size) {
+        0 -> null
+        1 -> "Se borró 1 archivo."
+        else -> "Se borraron ${deletedNames.size} archivos."
+    }
+    if (failedNames.isEmpty()) return deleted ?: "No había historial que borrar."
+    val failed = "No se pudo borrar: ${failedNames.joinToString(", ")}."
+    return if (deleted == null) failed else "$deleted $failed"
 }
 
 enum class HistoryFailure {

@@ -11,6 +11,8 @@ import com.lumina.security.core.model.Severity
 import com.lumina.security.core.security.RiskScoreCalculator
 import com.lumina.security.domain.HistoryAccessException
 import com.lumina.security.domain.HistoryFailure
+import com.lumina.security.domain.confirmText
+import com.lumina.security.domain.summary
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -309,6 +311,82 @@ class FileScanHistoryStoreTest {
             assertArrayEquals(before, file.readBytes())
         } finally {
             file.parentFile?.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun eraseRemovesTheActiveFileAndTheArchives() {
+        val directory = Files.createTempDirectory("lumina-history-erase")
+        val file = directory.resolve("scan-history.bin").toFile()
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        val neighbor = directory.resolve("profileInstalled").toFile()
+        try {
+            neighbor.writeText("sigue")
+            val store = FileScanHistoryStore(file, AesGcmHistoryCipher(key))
+            store.save(sample("android.version", 10))
+            store.save(sample("device.secure_lock", 20))
+            val archived = directory.resolve("scan-history.bin.unread-9").toFile()
+            archived.writeBytes(file.readBytes())
+            val stock = store.historyStock()
+            assertTrue(stock.offersErase)
+            assertEquals(2, stock.analysisCount)
+            assertTrue(stock.confirmText().contains("2 análisis"))
+            val result = store.eraseHistory()
+            assertTrue(result.fullyDeleted)
+            assertEquals(listOf("scan-history.bin", "scan-history.bin.unread-9"), result.deletedNames)
+            assertFalse(file.exists())
+            assertFalse(archived.exists())
+            assertEquals("sigue", neighbor.readText())
+            assertFalse(store.historyStock().offersErase)
+            assertEquals("Se borraron 2 archivos.", result.summary())
+        } finally {
+            directory.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun eraseWithNothingStoredDoesNotFailAndOffersNothing() {
+        val directory = Files.createTempDirectory("lumina-history-erase-empty")
+        val file = directory.resolve("scan-history.bin").toFile()
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        try {
+            val store = FileScanHistoryStore(file, AesGcmHistoryCipher(key))
+            val stock = store.historyStock()
+            assertFalse(stock.offersErase)
+            assertEquals("No hay historial guardado.", stock.confirmText())
+            val result = store.eraseHistory()
+            assertTrue(result.failedNames.isEmpty())
+            assertTrue(result.deletedNames.isEmpty())
+            assertFalse(result.fullyDeleted)
+            assertEquals("No había historial que borrar.", result.summary())
+            assertFalse(file.exists())
+        } finally {
+            directory.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun eraseFailureNamesTheFileAndIsNotSuccess() {
+        val directory = Files.createTempDirectory("lumina-history-erase-fail")
+        val file = directory.resolve("scan-history.bin").toFile()
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        val blocked = directory.resolve("scan-history.bin.unread-9").toFile()
+        try {
+            val store = FileScanHistoryStore(file, AesGcmHistoryCipher(key))
+            store.save(sample("android.version", 10))
+            blocked.mkdirs()
+            directory.resolve("scan-history.bin.unread-9/ocupado").toFile().writeText("x")
+            val result = store.eraseHistory()
+            assertFalse(result.fullyDeleted)
+            assertEquals(listOf("scan-history.bin"), result.deletedNames)
+            assertEquals(listOf("scan-history.bin.unread-9"), result.failedNames)
+            assertFalse(file.exists())
+            assertTrue(blocked.exists())
+            val note = result.summary()
+            assertTrue(note.contains("Se borró 1 archivo."))
+            assertTrue(note.contains("No se pudo borrar: scan-history.bin.unread-9."))
+        } finally {
+            directory.toFile().deleteRecursively()
         }
     }
 }

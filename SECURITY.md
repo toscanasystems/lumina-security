@@ -47,6 +47,8 @@ Se conservan los últimos 30 análisis (`HistoryPolicy.MAX_RECORDS`). Al superar
 
 Si el descifrado falla o Android Keystore no entrega la clave, la app sigue abriendo y el análisis nuevo no reescribe el archivo. Hay dos salidas, ambas con consentimiento: dejar el archivo ilegible intacto, o iniciar un historial nuevo. La segunda renombra el archivo anterior (`scan-history.bin.unread-<fecha>`) y avisa que ya no se puede leer. Ninguna de las dos lo borra por su cuenta.
 
+Acerca de tiene una acción aparte, «Borrar historial», solo cuando hay archivo activo o archivado. Pide confirmación y entonces borra `scan-history.bin` y los `scan-history.bin.unread-*`. Si un archivo no se puede borrar, la pantalla lo nombra y no dice que el borrado terminó bien. El recorte a 30 análisis sigue siendo automático y no sustituye a esa acción.
+
 ## Cómo reportar
 
 Cuando el código viva en un repositorio con avisos privados, usa ese canal. Hasta entonces, no publiques un informe con detalles de explotación en un issue abierto. Describe el impacto, la versión (`versionName` en `app/build.gradle.kts`) y los pasos, y espera una corrección antes de dar difusión.

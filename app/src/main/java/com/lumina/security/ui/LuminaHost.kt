@@ -79,7 +79,14 @@ fun LuminaHost(viewModel: ScanViewModel) {
                     finding = state.findings.firstOrNull { it.id == state.selectedId },
                     score = state.score,
                 )
-                LuminaDestination.Settings -> SettingsScreen()
+                LuminaDestination.Settings -> SettingsScreen(
+                    historyStock = state.historyStock,
+                    historyErasePrompt = state.historyErasePrompt,
+                    historyEraseNote = state.historyEraseNote,
+                    onRequestHistoryErase = viewModel::requestHistoryErase,
+                    onConfirmHistoryErase = viewModel::confirmHistoryErase,
+                    onDismissHistoryErase = viewModel::dismissHistoryErase,
+                )
             }
         }
     }
