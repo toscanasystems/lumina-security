@@ -3,6 +3,7 @@ package com.lumina.security.feature.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
@@ -11,15 +12,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.lumina.security.core.history.ScanRecord
+import com.lumina.security.core.report.ReportFormat
+import com.lumina.security.core.report.ScanReport
 import com.lumina.security.core.security.ProductLimits
+import com.lumina.security.core.security.ScorePolicy
 import com.lumina.security.core.security.SecurityPolicy
+import com.lumina.security.data.local.ReportShare
 import com.lumina.security.domain.HistoryStock
 import com.lumina.security.domain.confirmText
 
 @Composable
 fun SettingsScreen(
     historyStock: HistoryStock,
+    historyRecords: List<ScanRecord>,
     historyErasePrompt: Boolean,
     historyEraseNote: String?,
     onRequestHistoryErase: () -> Unit,
@@ -35,7 +43,7 @@ fun SettingsScreen(
         item {
             Section(
                 title = "Qué hace",
-                body = "Lúmina revisa nueve ajustes del propio teléfono: versión de Android, parche de seguridad, bloqueo de pantalla, opciones de desarrollador, depuración ADB, VPN activa, certificados de usuario, servicios de accesibilidad y la combinación de opciones de desarrollador con depuración inalámbrica.",
+                body = "Lúmina revisa once ajustes del propio teléfono. Quién puede verte: aplicaciones suscritas a las notificaciones y administradores activos del dispositivo. Salud del dispositivo: versión de Android, parche de seguridad, bloqueo de pantalla, opciones de desarrollador, depuración ADB, VPN activa, certificados de usuario, servicios de accesibilidad y la combinación de opciones de desarrollador con depuración inalámbrica.",
             )
         }
         item {
@@ -48,7 +56,7 @@ fun SettingsScreen(
         item {
             Section(
                 title = "Privacidad",
-                body = "No hay telemetría, publicidad ni rastreadores. El análisis no sale del dispositivo. ${ProductLimits.HISTORY_NOTE} Desde esta pantalla se puede borrar el historial guardado, el archivo activo y los archivados, después de confirmar. La copia de seguridad está desactivada. El único permiso es ACCESS_NETWORK_STATE, normal y concedido al instalar: solo permite ver si la red activa usa transporte VPN. No muestra el tráfico. ${ProductLimits.VPN_ACTIVE_NETWORK_LIMIT}",
+                body = "No hay telemetría, publicidad ni rastreadores. El análisis no sale del dispositivo. ${ProductLimits.HISTORY_NOTE} Desde esta pantalla se puede borrar el historial guardado, el archivo activo y los archivados, después de confirmar. El informe de un análisis se arma en el teléfono, en texto, Markdown o PDF, y solo sale si quien usa el teléfono lo comparte con el diálogo del sistema. La copia de seguridad está desactivada. El único permiso es ACCESS_NETWORK_STATE, normal y concedido al instalar: solo permite ver si la red activa usa transporte VPN. No muestra el tráfico. ${ProductLimits.VPN_ACTIVE_NETWORK_LIMIT}",
             )
         }
         item {
@@ -56,6 +64,11 @@ fun SettingsScreen(
                 title = "Cómo leer un hallazgo",
                 body = "Cada resultado trae severidad, confianza, exposición, evidencia, explicación, corrección y limitaciones. ${ProductLimits.SCORE_NOTE} La suma interna queda en el desglose. Los pesos se revisaron el ${SecurityPolicy.REVIEWED_ON}.",
             )
+        }
+        if (historyRecords.isNotEmpty()) {
+            item {
+                HistoryReports(records = historyRecords)
+            }
         }
         if (historyStock.offersErase || historyEraseNote != null) {
             item {
@@ -100,6 +113,38 @@ fun SettingsScreen(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun HistoryReports(records: List<ScanRecord>) {
+    val context = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Informes guardados", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "Salen del historial. El valor leído va en cada línea. Los nombres de paquete no se guardan.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        records.forEach { record ->
+            Column {
+                Text(
+                    "${record.dateLabel()} · ${record.visibleScore} de ${ScorePolicy.MAX_SCORE}",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Row {
+                    TextButton(onClick = {
+                        ReportShare.share(context, ScanReport.fromHistory(record), ReportFormat.TEXT)
+                    }) { Text("Texto") }
+                    TextButton(onClick = {
+                        ReportShare.share(context, ScanReport.fromHistory(record), ReportFormat.MARKDOWN)
+                    }) { Text("Markdown") }
+                    TextButton(onClick = {
+                        ReportShare.share(context, ScanReport.fromHistory(record), ReportFormat.PDF)
+                    }) { Text("PDF") }
+                }
+            }
+        }
     }
 }
 

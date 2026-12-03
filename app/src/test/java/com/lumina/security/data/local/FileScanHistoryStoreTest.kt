@@ -4,6 +4,13 @@ import com.lumina.security.core.history.HistoryPolicy
 import com.lumina.security.core.history.ScanHistoryCodec
 import com.lumina.security.core.history.ScanRecord
 import com.lumina.security.core.history.StoredFinding
+import com.lumina.security.core.model.DeviceAdminSight
+import com.lumina.security.core.report.ScanReport
+import com.lumina.security.core.report.ScanReportText
+import com.lumina.security.core.rules.AccessibilityServicesRule
+import com.lumina.security.core.rules.DeviceAdminsRule
+import com.lumina.security.core.rules.NotificationListenersRule
+import com.lumina.security.core.rules.testSnapshot
 import com.lumina.security.core.model.Confidence
 import com.lumina.security.core.model.Exposure
 import com.lumina.security.core.model.Finding
@@ -74,6 +81,55 @@ class FileScanHistoryStoreTest {
         assertTrue(plain.contains(score.score.toString()))
         assertTrue(plain.contains(score.theoreticalMaximum.toString()))
         assertEquals(score.pointsFor(finding.id), record.findings.single().points)
+    }
+
+    @Test
+    fun historyFileBytesDoNotContainPackageNames() {
+        val listener = NotificationListenersRule.evaluate(
+            testSnapshot(notificationListeners = listOf("com.ejemplo.oyente", "com.otro.oyente")),
+        )
+        val admin = DeviceAdminsRule.evaluate(
+            testSnapshot(deviceAdmins = listOf(DeviceAdminSight("com.ejemplo.admin", systemApp = false))),
+        )
+        val accessibility = AccessibilityServicesRule.evaluate(
+            testSnapshot(
+                accessibilityEnabled = true,
+                accessibilityServices = listOf("com.ejemplo/.Servicio"),
+            ),
+        )
+        val findings = listOf(listener, admin, accessibility)
+        val record = ScanRecord.from(
+            findings = findings,
+            score = RiskScoreCalculator.calculate(findings),
+            recordedAtEpochMillis = 1_700_000_000_000,
+            appVersion = "0.2.0",
+        )
+        val plain = ScanHistoryCodec.encode(listOf(record)).decodeToString()
+        assertFalse(plain.contains("com.ejemplo.oyente"))
+        assertFalse(plain.contains("com.otro.oyente"))
+        assertFalse(plain.contains("com.ejemplo.admin"))
+        assertFalse(plain.contains("com.ejemplo"))
+        assertTrue(plain.contains("2 oyentes"))
+        assertTrue(plain.contains("1 administrador no de sistema"))
+        val directory = Files.createTempDirectory("lumina-history-packages")
+        val file = directory.resolve("scan-history.bin").toFile()
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        try {
+            FileScanHistoryStore(file, AesGcmHistoryCipher(key)).save(record)
+            val raw = String(file.readBytes(), Charsets.ISO_8859_1)
+            assertFalse(raw.contains("com.ejemplo.oyente"))
+            assertFalse(raw.contains("com.otro.oyente"))
+            assertFalse(raw.contains("com.ejemplo.admin"))
+            assertFalse(raw.contains("com.ejemplo"))
+            val text = ScanReportText.render(
+                ScanReport.fromHistory(FileScanHistoryStore(file, AesGcmHistoryCipher(key)).loadAll().single()),
+            )
+            assertTrue(text.contains("2 oyentes"))
+            assertTrue(text.contains("1 administrador no de sistema"))
+            assertFalse(text.contains("com.ejemplo"))
+        } finally {
+            file.parentFile?.deleteRecursively()
+        }
     }
 
     @Test

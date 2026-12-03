@@ -9,7 +9,8 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * Lo mínimo para comparar dos análisis. No incluye evidencia ni otro texto del teléfono.
+ * Registro comparable de un hallazgo.
+ * [readValue] es el valor leído, sin nombres de paquete. Null en un registro anterior a ese campo.
  */
 data class StoredFinding(
     val id: String,
@@ -17,6 +18,7 @@ data class StoredFinding(
     val confidence: Confidence,
     val exposure: Exposure,
     val points: Int,
+    val readValue: String? = null,
 )
 
 data class ScanRecord(
@@ -49,6 +51,7 @@ data class ScanRecord(
                     confidence = finding.confidence,
                     exposure = finding.exposure,
                     points = score.pointsFor(finding.id),
+                    readValue = HistoryReadValue.from(finding),
                 )
             }.sortedBy { it.id },
         )

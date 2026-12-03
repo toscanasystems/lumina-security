@@ -16,19 +16,31 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lumina.security.core.history.ScanComparison
 import com.lumina.security.core.history.label
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
+import com.lumina.security.core.model.CheckId
 import com.lumina.security.core.model.Finding
 import com.lumina.security.core.model.Severity
 import com.lumina.security.core.model.displayName
 import com.lumina.security.core.model.listSectionNote
 import com.lumina.security.core.model.listSectionTitle
 import com.lumina.security.core.model.needsAttention
+import com.lumina.security.core.report.PrivacyHeadline
+import com.lumina.security.core.report.ReportFormat
+import com.lumina.security.core.report.ScanReport
 import com.lumina.security.core.security.ProductLimits
 import com.lumina.security.core.security.RiskScore
 import com.lumina.security.core.security.ScorePolicy
+import com.lumina.security.data.local.ReportShare
 import com.lumina.security.feature.scan.HistoryRecovery
 
 private val severityGroups = listOf(
@@ -49,6 +61,8 @@ fun FindingsScreen(
     onKeepUnreadableHistory: () -> Unit,
     onStartNewHistory: () -> Unit,
     onOpenFinding: (String) -> Unit,
+    appVersion: String,
+    analyzedAtEpochMillis: Long?,
     modifier: Modifier = Modifier,
 ) {
     if (findings.isEmpty()) {
@@ -58,9 +72,10 @@ fun FindingsScreen(
         return
     }
     val attention = findings.count { it.needsAttention() }
-    val grouped = severityGroups.map { severity ->
-        severity to findings.filter { it.severity == severity }.sortedBy { it.id }
-    }.filter { it.second.isNotEmpty() }
+    val layers = listOf(
+        "Quién puede verte" to findings.filter { it.id.startsWith("privacy.") },
+        "Salud del dispositivo" to findings.filter { !it.id.startsWith("privacy.") },
+    ).filter { it.second.isNotEmpty() }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -75,6 +90,14 @@ fun FindingsScreen(
             )
         }
         item {
+            ExportBlock(
+                findings = findings,
+                score = score,
+                appVersion = appVersion,
+                analyzedAtEpochMillis = analyzedAtEpochMillis,
+            )
+        }
+        item {
             ComparisonBlock(
                 comparison = comparison,
                 historyNote = historyNote,
@@ -83,28 +106,35 @@ fun FindingsScreen(
                 onStartNewHistory = onStartNewHistory,
             )
         }
-        grouped.forEach { (severity, group) ->
-            item(key = "group-${severity.name}") {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = severity.listSectionTitle(),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    severity.listSectionNote()?.let { note ->
+        layers.forEach { (layer, layerFindings) ->
+            item(key = "layer-$layer") {
+                Text(layer, style = MaterialTheme.typography.titleLarge)
+            }
+            severityGroups.map { severity ->
+                severity to layerFindings.filter { it.severity == severity }.sortedBy { it.id }
+            }.filter { it.second.isNotEmpty() }.forEach { (severity, group) ->
+                item(key = "group-$layer-${severity.name}") {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = note,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = severity.listSectionTitle(),
+                            style = MaterialTheme.typography.titleMedium,
                         )
+                        severity.listSectionNote()?.let { note ->
+                            Text(
+                                text = note,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
-            }
-            items(group, key = { it.id }) { finding ->
-                FindingRow(
-                    finding = finding,
-                    points = score.pointsFor(finding.id),
-                    onClick = { onOpenFinding(finding.id) },
-                )
+                items(group, key = { it.id }) { finding ->
+                    FindingRow(
+                        finding = finding,
+                        points = score.pointsFor(finding.id),
+                        onClick = { onOpenFinding(finding.id) },
+                    )
+                }
             }
         }
     }
@@ -118,6 +148,10 @@ private fun ScoreHeader(
     total: Int,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = PrivacyHeadline.fromFindings(findings),
+            style = MaterialTheme.typography.titleMedium,
+        )
         Text("Puntuación de configuración", style = MaterialTheme.typography.titleMedium)
         ScoreRing(score)
         ContributionBar(
@@ -160,6 +194,48 @@ private fun ScoreHeader(
             },
             style = MaterialTheme.typography.bodyMedium,
         )
+    }
+}
+
+@Composable
+private fun ExportBlock(
+    findings: List<Finding>,
+    score: RiskScore,
+    appVersion: String,
+    analyzedAtEpochMillis: Long?,
+) {
+    val context = LocalContext.current
+    val recordedAt = analyzedAtEpochMillis
+    var exportNote by remember { mutableStateOf<String?>(null) }
+    fun share(format: ReportFormat) {
+        if (recordedAt == null) return
+        exportNote = runCatching {
+            ReportShare.share(
+                context,
+                ScanReport.from(findings, score, recordedAt, appVersion),
+                format,
+            )
+        }.exceptionOrNull()?.let { "No se pudo abrir el diálogo para compartir." }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Exportar informe", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "Se crea en el teléfono. El diálogo del sistema pregunta con qué app compartirlo. Lúmina no lo envía.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(enabled = recordedAt != null, onClick = { share(ReportFormat.TEXT) }) { Text("Texto") }
+            TextButton(enabled = recordedAt != null, onClick = { share(ReportFormat.MARKDOWN) }) { Text("Markdown") }
+            TextButton(enabled = recordedAt != null, onClick = { share(ReportFormat.PDF) }) { Text("PDF") }
+        }
+        exportNote?.let { note ->
+            Text(
+                text = note,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -322,6 +398,22 @@ fun FindingDetailScreen(
         item { DetailBlock("Evidencia", finding.evidence) }
         item { DetailBlock("Explicación", finding.explanation) }
         item { DetailBlock("Corrección", finding.remediation) }
+        if (finding.id == CheckId.DEVICE_ADMINS) {
+            item {
+                val context = LocalContext.current
+                Button(onClick = {
+                    val intent = Intent("android.settings.DEVICE_ADMIN_SETTINGS")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    try {
+                        context.startActivity(intent)
+                    } catch (_: ActivityNotFoundException) {
+                        // El texto de corrección sigue en pantalla si el sistema no abre esa vista.
+                    }
+                }) {
+                    Text("Abrir administradores del dispositivo")
+                }
+            }
+        }
         item { DetailBlock("Limitaciones", finding.limitations) }
     }
 }

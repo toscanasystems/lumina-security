@@ -4,8 +4,10 @@ Lúmina 0.2.0 revisa ajustes del teléfono donde está instalada. Esta nota dice
 
 ## Qué lee
 
-En cada análisis, Lúmina lee estos nueve datos del sistema:
+En cada análisis, Lúmina lee estos datos del sistema:
 
+- Qué paquetes están registrados para leer notificaciones. No lee el contenido de esas notificaciones.
+- Qué paquetes son administradores activos del dispositivo y, si el sistema lo muestra, si son de sistema.
 - Versión de Android.
 - Nivel del parche de seguridad.
 - Estado del bloqueo de pantalla.
@@ -16,11 +18,11 @@ En cada análisis, Lúmina lee estos nueve datos del sistema:
 - Servicios de accesibilidad habilitados.
 - La combinación de opciones de desarrollador con depuración inalámbrica.
 
-El historial guardado no conserva la evidencia ni otros textos leídos del teléfono. Guarda la fecha, la versión de la app, la puntuación visible, la suma interna, el máximo teórico y, por hallazgo, el identificador, la severidad, la confianza, la exposición y el aporte.
+El historial guarda la fecha, la versión de la app, la puntuación visible, la suma interna, el máximo teórico y, por hallazgo, el identificador, la severidad, la confianza, la exposición, el aporte y el valor leído. Ese valor es el dato de la comprobación, por ejemplo el interruptor de desarrollador o la fecha del parche. No incluye nombres de paquete ni sujetos de certificados. En las comprobaciones de notificaciones y de administradores guarda solo el conteo. Un registro anterior, sin ese campo, se sigue leyendo.
 
 ## Qué no lee
 
-Lúmina no lee mensajes, contactos, cámara, micrófono ni ubicación. No lee el contenido de otras aplicaciones, no mira el tráfico de red y no enumera las aplicaciones instaladas.
+Lúmina no lee mensajes, contactos, cámara, micrófono ni ubicación. No lee el contenido de las notificaciones ni de otras aplicaciones, no mira el tráfico de red y no enumera las aplicaciones instaladas. Los nombres de paquete que muestra son solo los que ya figuran como oyentes de notificaciones o como administradores del dispositivo. Esos nombres se ven en el detalle del análisis y no entran al historial.
 
 ## Dónde ocurre el análisis
 
@@ -39,6 +41,16 @@ Cada análisis se escribe en el almacenamiento privado de la app, en `scan-histo
 Se conservan los últimos 30 análisis. Al superar ese número se elimina el registro más antiguo.
 
 Acerca de permite borrar el historial. Antes de hacerlo muestra cuántos análisis hay guardados y pide confirmación. El borrado elimina `scan-history.bin` y los archivos archivados `scan-history.bin.unread-<fecha>`. La pantalla dice cuántos archivos se borraron y, si alguno no se pudo borrar, lo dice con su nombre. Si no hay historial, la acción no aparece. El archivo también sale del teléfono al desinstalar Lúmina o al borrar los datos de la app en los ajustes del sistema. Si un archivo no se puede descifrar, Lúmina no lo borra por su cuenta al guardar un análisis nuevo: se puede dejar intacto o iniciar un historial nuevo, y en ese caso el anterior se renombra.
+
+## Informe
+
+El informe se arma desde el análisis abierto o desde un registro del historial. Si el registro tiene el valor leído, el informe lo usa. Si es un registro anterior y no lo tiene, esa línea dice: «Análisis guardado sin evidencia. Vuelve a analizar para incluir el valor leído.» No se rellena con un valor supuesto. Los nombres de paquete siguen solo en la pantalla del análisis abierto.
+
+El archivo lleva la fecha en UTC, la versión de la app, la puntuación visible, la suma interna y el máximo teórico. Después van los dos bloques, «Quién puede verte» y «Salud del dispositivo», con las once entradas. Las que no pidieron atención figuran como «Sin hallazgo». Cada entrada trae identificador, título, severidad, confianza, evidencia, explicación y corrección.
+
+Los nombres de paquete van solo en la evidencia del hallazgo que los produjo. El informe no lleva rutas del almacenamiento, ni identificadores del teléfono, ni de la persona. El propio texto dice que Lúmina no confirma infecciones ni detecta Pegasus, y que no sustituye una revisión profesional.
+
+Hay tres formatos, todos generados en el dispositivo: texto plano, Markdown y PDF. El PDF lo dibuja la plataforma con `PdfDocument`. No se añade una librería. La acción está en la pantalla del análisis. Lúmina escribe el archivo en su caché para entregarlo al diálogo de compartir del sistema y no lo sube. La caché se reemplaza en la exportación siguiente.
 
 ## Puntuación
 

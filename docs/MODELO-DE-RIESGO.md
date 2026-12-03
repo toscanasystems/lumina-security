@@ -24,7 +24,7 @@ La exposición no sale de la severidad. Responde a esta pregunta: si el hecho fu
 
 Cada regla declara juntas la peor severidad que puede emitir y la exposición máxima que puede asignar. Esas dos son su techo. El hallazgo puede traer una exposición menor, calculada de lo observado. No puede traer una mayor: se saldría del máximo teórico y la puntuación visible pasaría de 100, que es el síntoma de un error de escala.
 
-Las nueve reglas de hoy no calculan la exposición. En todas sus ramas copian la máxima declarada. La regla de inventario, cuando exista, no podrá hacer eso. Una aplicación sin privilegios y una con accesibilidad e instalación de paquetes no tienen el mismo alcance. Esa regla declarará exposición máxima alta, el peor alcance que sepa reconocer, y pondrá en el hallazgo la exposición de lo que encontró. El techo no baja porque el hallazgo de ese día sea más chico.
+Las once reglas de hoy no calculan la exposición. En todas sus ramas copian la máxima declarada. La regla de inventario, cuando exista, no podrá hacer eso. Una aplicación sin privilegios y una con accesibilidad e instalación de paquetes no tienen el mismo alcance. Esa regla declarará exposición máxima alta, el peor alcance que sepa reconocer, y pondrá en el hallazgo la exposición de lo que encontró. El techo no baja porque el hallazgo de ese día sea más chico.
 
 | Valor | Peso |
 | --- | --- |
@@ -32,7 +32,7 @@ Las nueve reglas de hoy no calculan la exposición. En todas sus ramas copian la
 | Media | 2 |
 | Alta | 3 |
 
-Exposición máxima declarada hoy. En estas nueve reglas el hallazgo usa siempre este valor:
+Exposición máxima declarada hoy. En estas once reglas el hallazgo usa siempre este valor:
 
 | Regla | Id | Exposición | De dónde sale | Por qué ese valor |
 | --- | --- | --- | --- | --- |
@@ -86,11 +86,13 @@ El máximo teórico es la suma, sobre las reglas declaradas, del techo de cada u
 
 ```text
 techo de la regla = impacto máximo de esa regla × peso de exposición × 100 / 100
-máximo teórico = suma de los nueve techos = 452
+máximo teórico = suma de los once techos
 ```
 
 | Regla | Peor severidad | Exposición | Techo |
 | --- | --- | --- | --- |
+| Lectura de notificaciones | Media (22) | Alta (3) | 66 |
+| Administradores del dispositivo | Alta (28) | Alta (3) | 84 |
 | Versión de Android | Alta (28) | Media (2) | 56 |
 | Parche de seguridad | Alta (28) | Alta (3) | 84 |
 | Bloqueo seguro | Alta (28) | Alta (3) | 84 |
@@ -100,9 +102,11 @@ máximo teórico = suma de los nueve techos = 452
 | Certificados de usuario | Baja (12) | Alta (3) | 36 |
 | Servicios de accesibilidad | Media (22) | Alta (3) | 66 |
 | Desarrollador y depuración inalámbrica | Media (22) | Alta (3) | 66 |
-| Total | | | 452 |
+| Total | | | 602 |
 
-El impacto máximo no es 28 en todas. Opciones de desarrollador no pasa de baja, la VPN no pasa de informativa, y el certificado de usuario no pasa de baja. Usar 28 en esas reglas haría inalcanzable el 100.
+El impacto máximo no es 28 en todas. Opciones de desarrollador no pasa de baja, la VPN no pasa de informativa, el certificado de usuario no pasa de baja, y la lectura de notificaciones no pasa de media. Usar 28 en esas reglas haría inalcanzable el 100.
+
+La lectura de notificaciones mira solo el registro de paquetes suscritos. Si hay uno o más, el hallazgo es medio. Si la lista no se puede leer, no se dice que no haya ninguno. Los administradores activos que no son de sistema, o cuya marca de sistema no se pudo leer, son hallazgo alto. Los que el sistema marca como de sistema no lo son. Las dos reglas declaran exposición alta.
 
 La puntuación visible es el porcentaje de ese máximo, redondeado al entero más cercano, con el .5 hacia arriba. La mitad se divide del máximo. No está escrita como constante:
 
@@ -110,11 +114,11 @@ La puntuación visible es el porcentaje de ese máximo, redondeado al entero má
 visible = (suma interna × 100 + máximo teórico / 2) / máximo teórico
 ```
 
-Con el máximo de hoy, 452, esa mitad es 226. Si mañana hay una décima regla, cambian el máximo y la mitad juntos. Un término fijo en 226 dejaría la escala sesgada y la prueba de un máximo distinto de 452 fallaría.
+Con el máximo de hoy, 602, esa mitad es 301. Si mañana hay otra regla, cambian el máximo y la mitad juntos. Un término fijo en 301 dejaría la escala sesgada.
 
 No se recorta el resultado a 100. Si el visible pasa de 100, la suma interna superó el máximo teórico y el cálculo está mal: faltó techo, la exposición del hallazgo superó la máxima declarada, o entró un aporte de más. La pantalla lo dice como error de la escala.
 
-100 significa que las nueve comprobaciones están en ese peor estado a la vez. No significa que haya varios hallazgos medios.
+100 significa que las once comprobaciones están en ese peor estado a la vez. No significa que haya varios hallazgos medios.
 
 El orden de los hallazgos no cambia la suma. La lista de aportes se ordena por id. Los aportes de `OK` se incluyen y valen 0.
 
@@ -128,7 +132,7 @@ Si el máximo difiere, las puntuaciones no se comparan. La pantalla lo dice. Sol
 
 Si las versiones de la app son distintas, la pantalla lo dice aunque el máximo coincida. No bloquea la comparación: dos análisis con el mismo máximo pueden venir de pesos distintos si un techo cambió sin mover el total.
 
-El historial guarda fecha, versión de la app, puntuación visible, suma interna, máximo teórico y, por hallazgo, identificador, severidad, confianza, exposición y aporte. No guarda evidencia ni otro texto del dispositivo. El archivo va cifrado en el almacenamiento privado de la app. El primer byte dice la versión del sobre; hoy es 1 y el resto es el IV seguido del texto cifrado. Un archivo anterior, sin ese byte, se lee igual y se reescribe con él en el siguiente guardado.
+El historial guarda fecha, versión de la app, puntuación visible, suma interna, máximo teórico y, por hallazgo, identificador, severidad, confianza, exposición, aporte y el valor leído. Ese valor no lleva nombres de paquete ni sujetos de certificados. El texto interno `LUMINA1` no tiene el valor leído y se sigue leyendo; los guardados nuevos usan `LUMINA2`. El archivo va cifrado en el almacenamiento privado de la app. El primer byte dice la versión del sobre; hoy es 1 y el resto es el IV seguido del texto cifrado. Un archivo anterior, sin ese byte, se lee igual y se reescribe con él en el siguiente guardado.
 
 Se conservan los últimos 30 análisis. Ese tope está en `HistoryPolicy.MAX_RECORDS`. Al superarlo se elimina el más antiguo, no el más reciente.
 
@@ -144,9 +148,9 @@ Tres comprobaciones leen ajustes vecinos y no dicen lo mismo:
 
 ## Falsos positivos reconocidos
 
-Un certificado de usuario, como único hallazgo, queda en severidad baja. Es habitual en el trabajo o al depurar, y no demuestra intercepción. La exposición sigue alta por el alcance del almacén TLS. Aporta `12 × 3 × 100 / 100 = 36` puntos internos. Visible: `(36 × 100 + 452 / 2) / 452 = 8`.
+Un certificado de usuario, como único hallazgo, queda en severidad baja. Es habitual en el trabajo o al depurar, y no demuestra intercepción. La exposición sigue alta por el alcance del almacén TLS. Aporta `12 × 3 × 100 / 100 = 36` puntos internos. Visible: `(36 × 100 + 602 / 2) / 602 = 6`.
 
-Una VPN activa se queda en informativo. Aporta `4 × 1 × 100 / 100 = 4` puntos internos. Visible: `(4 × 100 + 452 / 2) / 452 = 1`.
+Una VPN activa se queda en informativo. Aporta `4 × 1 × 100 / 100 = 4` puntos internos. Visible: `(4 × 100 + 602 / 2) / 602 = 1`.
 
 Pendiente, y no calculado en esta versión: una comprobación conjunta de VPN activa y certificado de usuario. Ninguna de las dos reglas sube de nivel porque la otra también esté presente.
 
@@ -154,7 +158,7 @@ La VPN solo mira la red activa. Una VPN que no sea esa red no aparece. Esa frase
 
 ## Ejemplo paso a paso
 
-Tres hallazgos medios. El resto de comprobaciones no entra en la suma. El máximo teórico sigue siendo 452, el de las nueve.
+Tres hallazgos medios. El resto de comprobaciones no entra en la suma. El máximo teórico sigue siendo 602, el de las once.
 
 1. Versión de Android, API 31. Severidad media, exposición media, confianza alta.
    `22 × 2 × 100 / 100 = 44`.
@@ -165,12 +169,16 @@ Tres hallazgos medios. El resto de comprobaciones no entra en la suma. El máxim
 
 Suma interna: `44 + 44 + 66 = 154`.
 
-Visible: `(154 × 100 + 452 / 2) / 452 = 15626 / 452 = 34`.
+Visible: `(154 × 100 + 602 / 2) / 602 = 15701 / 602 = 26`.
 
-Eso no es 100. 100 solo aparece cuando la suma interna es 452, es decir, las nueve reglas en su peor estado.
+Eso no es 100. 100 solo aparece cuando la suma interna es 602, es decir, las once reglas en su peor estado.
 
-En pantalla: `34 de 100`. Debajo: `Suma interna 154 de 452.`
+En pantalla: `26 de 100`. Debajo: `Suma interna 154 de 602.`
 
-Tres hallazgos sintéticos de severidad media, exposición media y confianza alta suman `44 × 3 = 132`. Visible: `(132 × 100 + 452 / 2) / 452 = 29`. Tampoco es 100.
+Tres hallazgos sintéticos de severidad media, exposición media y confianza alta suman `44 × 3 = 132`. Visible: `(132 × 100 + 602 / 2) / 602 = 22`. Tampoco es 100.
 
-Un solo hallazgo alto, exposición alta y confianza alta —el bloqueo ausente— suma 84. Visible: `(84 × 100 + 452 / 2) / 452 = 19`. Tampoco llena la escala.
+Un solo hallazgo alto, exposición alta y confianza alta —el bloqueo ausente, o un administrador que no es de sistema— suma 84. Visible: `(84 × 100 + 602 / 2) / 602 = 14`. Tampoco llena la escala.
+
+La lectura de notificaciones, en su peor estado, suma `22 × 3 = 66`. Un administrador que no es de sistema suma `28 × 3 = 84`. Las dos declaran exposición alta porque el alcance es todo el dispositivo. Esos techos entran en la suma de 602; no hay un segundo máximo escrito a mano.
+
+El informe exportable imprime esa misma puntuación visible, la suma interna y el máximo teórico. No define otra escala. Antes del número, la pantalla y el informe dicen el hecho con los conteos ya guardados: cuántas aplicaciones pueden leer notificaciones y cuántas pueden administrar el teléfono. Si las dos lecturas están en cero, lo dice. Si una no se pudo hacer, no afirma que no haya ninguna. También deja escrito que Lúmina no confirma infecciones ni detecta Pegasus, y que no sustituye una revisión profesional.

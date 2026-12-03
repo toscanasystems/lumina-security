@@ -37,9 +37,9 @@ Cada análisis se escribe en `scan-history.bin`, dentro del almacenamiento priva
 
 Ese último parámetro hace que Keystore rechace un IV elegido por la app al cifrar (`Caller-provided IV not permitted`). En un SM-A566E con Android 17 la clave se creó y la carpeta privada era escribible, pero el archivo no apareció porque el cifrado pasaba su propio IV. Al cifrar, Lúmina deja que Keystore genere el IV y lo antepone al texto cifrado. Al descifrar sí se lo entrega. El fallo de clave, de cifrado, de escritura y de serialización se muestran con textos distintos.
 
-El primer byte del archivo es la versión del sobre (`HistoryFileFormat.CURRENT`, hoy 1). El resto es el IV y el texto cifrado. La marca `LUMINA1` va dentro del texto, y describe los campos, no el sobre. Un archivo escrito antes de ese byte —el del SM-A566E en la prueba del 2026-12-03— se sigue leyendo: el archivo entero es IV y texto cifrado. El siguiente guardado lo reescribe con el byte 1. Un byte futuro que esta versión no conoce no se reescribe.
+El primer byte del archivo es la versión del sobre (`HistoryFileFormat.CURRENT`, hoy 1). El resto es el IV y el texto cifrado. Dentro del texto, `LUMINA1` es el registro sin valor leído y `LUMINA2` añade ese campo. Los dos se leen. Un archivo escrito antes de ese byte —el del SM-A566E en la prueba del 2026-12-03— se sigue leyendo: el archivo entero es IV y texto cifrado. El siguiente guardado lo reescribe con el byte 1. Un byte futuro que esta versión no conoce no se reescribe.
 
-El texto cifrado solo contiene fecha, versión de la app, puntuación visible, suma interna, máximo teórico y, por hallazgo, identificador, severidad, confianza, exposición y aporte. No contiene evidencia, sujetos de certificados, nombres de servicios ni otros textos leídos del teléfono.
+El texto cifrado contiene fecha, versión de la app, puntuación visible, suma interna, máximo teórico y, por hallazgo, identificador, severidad, confianza, exposición, aporte y el valor leído. Ese valor no contiene nombres de paquete, sujetos de certificados ni nombres de servicios de accesibilidad. La explicación y la corrección de la pantalla no se guardan.
 
 No hay red en ese camino. La copia de seguridad y la extracción siguen excluyendo los archivos de la app.
 

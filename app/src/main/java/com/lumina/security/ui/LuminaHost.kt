@@ -74,6 +74,8 @@ fun LuminaHost(viewModel: ScanViewModel) {
                     onKeepUnreadableHistory = viewModel::keepUnreadableHistory,
                     onStartNewHistory = viewModel::startNewHistory,
                     onOpenFinding = viewModel::openFinding,
+                    appVersion = state.appVersion,
+                    analyzedAtEpochMillis = state.analyzedAtEpochMillis,
                 )
                 LuminaDestination.Detail -> FindingDetailScreen(
                     finding = state.findings.firstOrNull { it.id == state.selectedId },
@@ -81,6 +83,7 @@ fun LuminaHost(viewModel: ScanViewModel) {
                 )
                 LuminaDestination.Settings -> SettingsScreen(
                     historyStock = state.historyStock,
+                    historyRecords = state.historyRecords,
                     historyErasePrompt = state.historyErasePrompt,
                     historyEraseNote = state.historyEraseNote,
                     onRequestHistoryErase = viewModel::requestHistoryErase,

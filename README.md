@@ -6,11 +6,30 @@ Auditoría local de la configuración de seguridad de un dispositivo Android.
 
 **Detecta riesgos. Protege tu privacidad. Recupera el control.**
 
-Lúmina es una aplicación defensiva y de código abierto. La versión 0.2.0 lee nueve ajustes del propio teléfono y los expresa como porcentaje de su peor estado conjunto. No es un antivirus y no certifica que el dispositivo esté limpio.
+Lúmina es una aplicación defensiva y de código abierto. La versión 0.2.0 lee once ajustes del propio teléfono —quién puede verte y la salud del dispositivo— y los expresa como porcentaje de su peor estado conjunto. No es un antivirus y no certifica que el dispositivo esté limpio.
 
 Copyright 2026 The Lúmina Authors. Licencia [Apache-2.0](LICENSE).
 
+## Estado de esta copia
+
+Revisado el 2026-12-03 en `C:\lumina`. Esta iteración todavía no está en un commit ni en el APK publicado.
+
+- Once comprobaciones: dos de vigilancia y nueve de salud del dispositivo. El máximo teórico es 602, la suma de los techos. La escala no se recorta a 100.
+- `assembleDebug test`: 95 pruebas, 0 fallos.
+- Historial cifrado. El sobre sigue en el byte 1. El texto nuevo es `LUMINA2` y guarda el valor leído. `LUMINA1` se sigue leyendo; su informe dice que no tiene ese valor.
+- `historyFileBytesDoNotContainPackageNames` arma el registro con `com.ejemplo.oyente`, `com.otro.oyente`, `com.ejemplo.admin` y `com.ejemplo/.Servicio`. Ninguno aparece en el texto que se cifra ni en los bytes de `scan-history.bin`. El archivo sí conserva «2 oyentes» y «1 administrador no de sistema». `CN=NO-DEBE-APARECER` tampoco entra.
+- Informe en texto, Markdown y PDF, desde el análisis abierto y desde Acerca de.
+- Único permiso: `ACCESS_NETWORK_STATE`. No hay `<queries>` ni `QUERY_ALL_PACKAGES`.
+- La release `v0.2.0` y su `lumina.apk` son anteriores a estas dos comprobaciones, al historial `LUMINA2` y al informe.
+
 ## Qué revisa
+
+Quién puede verte:
+
+1. Paquetes suscritos a las notificaciones. El historial guarda el conteo, no los nombres.
+2. Administradores activos del dispositivo. El historial guarda cuántos no son de sistema, no los nombres.
+
+Salud del dispositivo:
 
 1. Versión de Android.
 2. Nivel del parche de seguridad.
@@ -24,7 +43,7 @@ Copyright 2026 The Lúmina Authors. Licencia [Apache-2.0](LICENSE).
 
 Cada hallazgo incluye identificador, título, severidad, confianza, exposición, evidencia, explicación, corrección y limitaciones.
 
-Cada hallazgo aporta `impacto × exposición × confianza% / 100`. La puntuación visible es esa suma dividida por 452, el máximo si las nueve estuvieran en su peor estado, redondeada a entero. La mitad del redondeo sale de ese máximo (`máximo / 2`), no de una constante fija. Cada regla declara juntas su peor severidad y su exposición máxima; el hallazgo puede usar una exposición menor. 100 significa ese peor estado conjunto, no varios hallazgos medios. La suma interna se conserva en el desglose. El detalle está en [docs/MODELO-DE-RIESGO.md](docs/MODELO-DE-RIESGO.md). Una puntuación alta describe estos ajustes; no mide malware.
+Cada hallazgo aporta `impacto × exposición × confianza% / 100`. La puntuación visible es esa suma dividida por el máximo teórico, la suma de los techos de las once reglas, redondeada a entero. La mitad del redondeo sale de ese máximo (`máximo / 2`), no de una constante fija. Cada regla declara juntas su peor severidad y su exposición máxima; el hallazgo puede usar una exposición menor. 100 significa ese peor estado conjunto, no varios hallazgos medios. La suma interna se conserva en el desglose. El detalle está en [docs/MODELO-DE-RIESGO.md](docs/MODELO-DE-RIESGO.md). Una puntuación alta describe estos ajustes; no mide malware.
 
 Los umbrales de versión y de antigüedad del parche son una heurística local, revisada el 2026-12-03. Están en `SecurityPolicy` y no son el calendario oficial de Google ni del fabricante.
 
@@ -37,7 +56,11 @@ Los umbrales de versión y de antigüedad del parche son una heurística local, 
 - No enumera las aplicaciones instaladas.
 - No pide permisos sensibles. El único permiso es `ACCESS_NETWORK_STATE`, de tipo normal y concedido al instalar: sirve para ver el transporte VPN y no muestra el tráfico.
 - No incluye telemetría, publicidad ni rastreadores.
-- No envía el análisis fuera del dispositivo. Cada análisis se guarda cifrado en el almacenamiento privado: fecha, versión, puntuación, suma interna, máximo teórico y, por hallazgo, identificador, severidad, confianza, exposición y aporte. La evidencia no se guarda. Se conservan los últimos 30. Si el archivo no se puede descifrar, no se reescribe ni se borra: se puede dejar intacto o iniciar otro, y el anterior se renombra. La pantalla del análisis actual sigue en memoria.
+- No envía el análisis fuera del dispositivo. Cada análisis se guarda cifrado en el almacenamiento privado: fecha, versión, puntuación, suma interna, máximo teórico y, por hallazgo, identificador, severidad, confianza, exposición, aporte y el valor leído. Ese valor no incluye nombres de paquete ni sujetos de certificados. Un registro anterior, sin el valor, se sigue leyendo. Se conservan los últimos 30. Si el archivo no se puede descifrar, no se reescribe ni se borra: se puede dejar intacto o iniciar otro, y el anterior se renombra. La pantalla del análisis actual sigue en memoria.
+
+## Informe
+
+La pantalla y el informe ponen primero el hecho, con los conteos del historial: cuántas aplicaciones pueden leer notificaciones y cuántas pueden administrar el teléfono. La puntuación va después. Desde la pantalla del análisis, y desde Acerca de para un análisis ya guardado, se exporta un informe en texto, Markdown o PDF. El PDF lo dibuja Android con `PdfDocument`, sin librería nueva. El archivo se crea en el teléfono y se entrega al diálogo de compartir del sistema. Lúmina no lo sube. Lleva fecha, versión, puntuación visible, suma interna, máximo teórico y las once entradas en los dos bloques, incluidas las que quedan en «Sin hallazgo». El informe de un registro guardado usa el valor leído. Si ese registro no lo tiene, la línea lo dice y no inventa el dato.
 
 ## Privacidad
 
@@ -54,7 +77,8 @@ Un solo módulo Gradle `:app`, paquete `com.lumina.security`. Los paquetes marca
 | Paquete | Rol |
 | --- | --- |
 | `core/model` | `Finding`, `DeviceSnapshot`, severidad, confianza y exposición |
-| `core/rules` | Las nueve comprobaciones, Kotlin puro |
+| `core/rules` | Las once comprobaciones, Kotlin puro |
+| `core/report` | Informe en texto y Markdown del análisis abierto y del historial |
 | `core/security` | Umbrales, límites del producto y puntuación |
 | `ui` | Actividad, tema y navegación. No es una comprobación |
 | `core/history` | Registro comparable y diferencia entre análisis |

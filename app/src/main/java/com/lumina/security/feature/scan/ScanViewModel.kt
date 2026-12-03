@@ -28,7 +28,7 @@ class ScanViewModel(
     private val appVersion: String,
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(ScanUiState())
+    private val _uiState = MutableStateFlow(ScanUiState(appVersion = appVersion))
     val uiState: StateFlow<ScanUiState> = _uiState.asStateFlow()
     private val startingNewHistory = AtomicBoolean(false)
 
@@ -57,6 +57,7 @@ class ScanViewModel(
                             phase = ScanPhase.Done,
                             findings = findings,
                             score = score,
+                            analyzedAtEpochMillis = historyResult.recordedAtEpochMillis,
                             comparison = historyResult.comparison,
                             historyNote = historyResult.note,
                             historyRecovery = historyResult.recovery,
@@ -79,18 +80,21 @@ class ScanViewModel(
         findings: List<com.lumina.security.core.model.Finding>,
         score: com.lumina.security.core.security.RiskScore,
     ): RecordedHistory = withContext(Dispatchers.IO) {
-        val record = ScanRecord.from(findings, score, clock(), appVersion)
+        val recordedAt = clock()
+        val record = ScanRecord.from(findings, score, recordedAt, appVersion)
         val previous = try {
             history.loadAll().maxByOrNull { it.recordedAtEpochMillis }
         } catch (error: HistoryAccessException) {
             logHistory(error)
             return@withContext RecordedHistory(
+                recordedAtEpochMillis = recordedAt,
                 comparison = null,
                 note = "${historySaveNote(error.failure)} ${ProductLimits.HISTORY_UNREADABLE}",
                 recovery = HistoryRecovery.Choose,
             )
         } catch (_: Exception) {
             return@withContext RecordedHistory(
+                recordedAtEpochMillis = recordedAt,
                 comparison = null,
                 note = "No se pudo leer el historial local. Este análisis no se guardó, para no borrar el anterior.",
                 recovery = HistoryRecovery.Choose,
@@ -102,17 +106,21 @@ class ScanViewModel(
         } catch (error: HistoryAccessException) {
             logHistory(error)
             return@withContext RecordedHistory(
+                recordedAtEpochMillis = recordedAt,
                 comparison = comparison,
                 note = historySaveNote(error.failure),
             )
         } catch (error: Exception) {
             Log.w("LuminaHistory", "WRITE ${error.devCauseChain()}")
             return@withContext RecordedHistory(
+                recordedAtEpochMillis = recordedAt,
                 comparison = comparison,
                 note = historySaveNote(com.lumina.security.domain.HistoryFailure.WRITE),
             )
         }
+        refreshHistoryStock()
         RecordedHistory(
+            recordedAtEpochMillis = recordedAt,
             comparison = comparison,
             note = if (previous == null) ProductLimits.FIRST_SCAN_HISTORY else null,
             recovery = HistoryRecovery.None,
@@ -190,9 +198,14 @@ class ScanViewModel(
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { history.eraseHistory() }
             val stock = withContext(Dispatchers.IO) { history.historyStock() }
+            val records = withContext(Dispatchers.IO) {
+                runCatching { history.loadAll().sortedByDescending { it.recordedAtEpochMillis } }
+                    .getOrDefault(emptyList())
+            }
             _uiState.update { state ->
                 state.copy(
                     historyStock = stock,
+                    historyRecords = records,
                     historyEraseNote = result.summary(),
                     comparison = if (result.activeDeleted) null else state.comparison,
                     historyRecovery = if (result.activeDeleted) HistoryRecovery.None else state.historyRecovery,
@@ -205,7 +218,11 @@ class ScanViewModel(
     private fun refreshHistoryStock() {
         viewModelScope.launch {
             val stock = withContext(Dispatchers.IO) { history.historyStock() }
-            _uiState.update { it.copy(historyStock = stock) }
+            val records = withContext(Dispatchers.IO) {
+                runCatching { history.loadAll().sortedByDescending { it.recordedAtEpochMillis } }
+                    .getOrDefault(emptyList())
+            }
+            _uiState.update { it.copy(historyStock = stock, historyRecords = records) }
         }
     }
 
@@ -240,6 +257,7 @@ private fun logHistory(error: HistoryAccessException) {
 }
 
 private data class RecordedHistory(
+    val recordedAtEpochMillis: Long,
     val comparison: com.lumina.security.core.history.ScanComparison?,
     val note: String?,
     val recovery: HistoryRecovery = HistoryRecovery.None,
