@@ -1,6 +1,6 @@
 # Privacidad de Lúmina
 
-Lúmina 0.2.0 revisa ajustes del teléfono donde está instalada. Esta nota dice qué lee, qué deja fuera y dónde se queda el resultado.
+Lúmina 0.3.0 revisa ajustes del teléfono donde está instalada. Esta nota dice qué lee, qué deja fuera y dónde se queda el resultado.
 
 ## Qué lee
 
@@ -63,4 +63,4 @@ La puntuación resume el estado de estas comprobaciones frente a su peor caso co
 - La depuración inalámbrica existe desde Android 11. Si no se puede leer, el hallazgo lo dice y no afirma que esté apagada.
 - El denominador de la puntuación depende del conjunto de reglas. Dos análisis con reglas distintas no comparten la misma escala.
 
-Esta nota describe el comportamiento de la versión 0.2.0. No sustituye una revisión profesional del dispositivo.
+Esta nota describe el comportamiento de la versión 0.3.0. No sustituye una revisión profesional del dispositivo.
