@@ -27,7 +27,7 @@ Lo usa una sola función, `AndroidDeviceSnapshotSource.readVpnActive`. Lee `Conn
 
 Sin ese permiso, esas llamadas pueden lanzar `SecurityException` o no devolver la red. El hallazgo tendría que publicarse como no leído. El permiso existe para no tratar un fallo de lectura como «no hay VPN».
 
-No lee paquetes, DNS, el contenido del túnel ni el nombre de la aplicación que creó la VPN. No lista aplicaciones instaladas.
+No lee paquetes, DNS, el contenido del túnel ni el nombre de la aplicación que creó la VPN. Esa lectura no lista aplicaciones instaladas.
 
 La interfaz muestra esta limitación en los resultados y en Acerca de: la revisión solo mira la red activa. Una VPN que no sea esa red no aparece.
 
