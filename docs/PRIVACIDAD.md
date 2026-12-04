@@ -1,6 +1,6 @@
 # Privacidad de Lúmina
 
-Lúmina 0.9.0 revisa ajustes del teléfono donde está instalada. Esta nota dice qué lee, qué deja fuera y dónde se queda el resultado.
+Lúmina 0.10.0 revisa ajustes del teléfono donde está instalada. Esta nota dice qué lee, qué deja fuera y dónde se queda el resultado.
 
 La desarrolla Toscana Systems, S.A., Edificio Santa María, Apt 9D, Zona 10, Guatemala, 01010. Sitio: https://www.toscanasystems.com/. Política de Privacidad: https://www.toscanasystems.com/privacidad.php. Términos de Servicio: https://www.toscanasystems.com/terminos.php. Eliminación de Datos: https://www.toscanasystems.com/eliminacion.php.
 
@@ -29,6 +29,10 @@ La comparación contra SDKs de rastreo usa otra lista versionada, tampoco una de
 
 El historial guarda la fecha, la versión de la app, la puntuación visible, la suma interna, el máximo teórico y, por hallazgo, el identificador, la severidad, la confianza, la exposición, el aporte y el valor leído. Ese valor es el dato de la comprobación, por ejemplo el interruptor de desarrollador o la fecha del parche. No incluye nombres de paquete ni sujetos de certificados. En las comprobaciones de notificaciones y de administradores guarda solo el conteo. Un registro anterior, sin ese campo, se sigue leyendo.
 
+## Stalkerware
+
+Lúmina compara el nombre de paquete de cada aplicación visible, y la huella SHA-1 del certificado cuando analizas una aplicación, contra la lista pública de Echap (Coalition Against Stalkerware, CC BY 4.0), copiada en el código y citada en `docs/INDICADORES.md`. Es una coincidencia exacta. Echap avisa de que no garantiza que la lista sea exacta, así que una coincidencia no confirma stalkerware, y no coincidir no significa que no haya. El stalkerware suele ocultar su icono y Lúmina solo ve las aplicaciones con icono de inicio. No puntúa y no entra al historial.
+
 ## Análisis de una aplicación
 
 Es una acción que tú inicias. Hay dos entradas: una aplicación instalada y visible, o un archivo APK que eliges con el selector de archivos del sistema (no se pide ningún permiso). Para una aplicación instalada, Lúmina lee con `PackageManager` su manifiesto (permisos pedidos, servicios, receptores, proveedores, marcas como depurable o copias de seguridad, versión de destino y certificado del firmante) y abre sus archivos `classes*.dex` solo para leer los nombres de las clases que define. No ejecuta la aplicación, no lee sus datos y no mira su tráfico. Un APK elegido se copia a la caché privada de Lúmina, se analiza y se borra al terminar. Las reglas son heurísticas de Lúmina con nivel Alto, Medio, Bajo o Informativo; no son un estándar y no confirman una vulnerabilidad. «Buscar SDKs en las apps de usuario» hace solo la parte de clases, sobre las aplicaciones de usuario visibles. Nada de esto puntúa, entra al historial cifrado o se envía a ningún sitio. El informe HTML o JSON solo se crea si lo exportas, en la caché privada, y se comparte con el selector del sistema. No incluye rutas del teléfono.
@@ -43,9 +47,11 @@ El análisis ocurre en el dispositivo. Lúmina no tiene servidores propios para 
 
 ## Permiso
 
-El único permiso es `ACCESS_NETWORK_STATE`. Es de tipo normal: se concede al instalar y no pide un diálogo en el momento de usarlo.
+Hay dos permisos. El primero es `ACCESS_NETWORK_STATE`. Es de tipo normal: se concede al instalar y no pide un diálogo en el momento de usarlo.
 
 Sirve para una sola lectura: saber si la red activa usa transporte VPN. No muestra el tráfico, no lee paquetes ni DNS, y no identifica la aplicación que creó el túnel.
+
+El segundo es `PACKAGE_USAGE_STATS`, el acceso de uso. No se concede al instalar: lo activas tú en Ajustes y la app funciona sin él. Solo sirve para la pantalla Actividad reciente, que muestra el tiempo en primer plano y los datos móviles y Wi-Fi de cada aplicación en los últimos 7 días, a partir de las estadísticas que Android ya guarda. No ejecuta ni intercepta ninguna aplicación, no ve su tráfico ni a qué dominios se conecta, no puntúa y no entra al historial. También compara los nombres de paquete con activación reciente contra la lista de stalkerware, incluidos los que Lúmina no ve en su lista.
 
 ## Historial
 
@@ -91,4 +97,4 @@ La puntuación resume el estado de estas comprobaciones frente a su peor caso co
 - La depuración inalámbrica existe desde Android 11. Si no se puede leer, el hallazgo lo dice y no afirma que esté apagada.
 - El denominador de la puntuación depende del conjunto de reglas. Dos análisis con reglas distintas no comparten la misma escala.
 
-Esta nota describe el comportamiento de la versión 0.9.0. No sustituye una revisión profesional del dispositivo.
+Esta nota describe el comportamiento de la versión 0.10.0. No sustituye una revisión profesional del dispositivo.
