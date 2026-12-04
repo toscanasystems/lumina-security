@@ -2,6 +2,8 @@
 
 Lúmina 0.7.0 revisa ajustes del teléfono donde está instalada. Esta nota dice qué lee, qué deja fuera y dónde se queda el resultado.
 
+La desarrolla Toscana Systems, S.A., Edificio Santa María, Apt 9D, Zona 10, Guatemala, 01010. Sitio: https://www.toscanasystems.com/. Política de Privacidad: https://www.toscanasystems.com/privacidad.php. Términos de Servicio: https://www.toscanasystems.com/terminos.php. Eliminación de Datos: https://www.toscanasystems.com/eliminacion.php.
+
 ## Qué lee
 
 En cada análisis, Lúmina lee estos datos del sistema:

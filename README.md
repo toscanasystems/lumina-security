@@ -10,6 +10,8 @@ Lúmina es una aplicación defensiva y de código abierto. La versión 0.7.0 lee
 
 Copyright 2026 The Lúmina Authors. Licencia [Apache-2.0](LICENSE).
 
+Desarrollado por [Toscana Systems, S.A.](https://www.toscanasystems.com/). Edificio Santa María, Apt 9D, Zona 10, Guatemala, 01010. [Política de Privacidad](https://www.toscanasystems.com/privacidad.php), [Términos de Servicio](https://www.toscanasystems.com/terminos.php) y [Eliminación de Datos](https://www.toscanasystems.com/eliminacion.php).
+
 ## Estado de esta copia
 
 Revisado el 2026-12-03 en `C:\lumina`.

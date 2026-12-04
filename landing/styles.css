@@ -1,13 +1,13 @@
 :root {
-  --ink: #14211e;
-  --muted: #3d4a46;
-  --paper: #f4f7f6;
+  --ink: #111827;
+  --muted: #4b5563;
+  --paper: #ffffff;
   --card: #ffffff;
-  --line: #d5e0dc;
-  --teal: #0e6b62;
-  --teal-dark: #0a3f3b;
-  --pending-bg: #e7eeeb;
-  --pending-ink: #3d4a46;
+  --line: #e5e7eb;
+  --teal: #1a6b6b;
+  --teal-dark: #1a6b6b;
+  --pending-bg: #f3f4f6;
+  --pending-ink: #4b5563;
   --measure: 46rem;
   color-scheme: light;
 }
@@ -352,7 +352,7 @@ code {
 }
 
 .store-ready .store-meta {
-  color: rgba(255, 255, 255, 0.88);
+  color: #ffffff;
 }
 
 .store-ready .store-state {

@@ -261,7 +261,7 @@ private fun AppRow(
                 if (highlighted) {
                     Text(
                         "Desde Quién puede verte",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
@@ -276,7 +276,7 @@ private fun GroupHeading(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurface,
     )
 }
 

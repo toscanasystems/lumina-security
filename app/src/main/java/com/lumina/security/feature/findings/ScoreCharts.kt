@@ -26,6 +26,7 @@ import com.lumina.security.core.security.RiskScore
 import com.lumina.security.core.security.ScoreBand
 import com.lumina.security.core.security.ScorePolicy
 import com.lumina.security.core.security.label
+import com.lumina.security.ui.LuminaPalette
 
 @Composable
 fun ScoreRing(score: RiskScore, modifier: Modifier = Modifier) {
@@ -134,9 +135,9 @@ fun CoverageStrip(findings: List<Finding>, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            CoverageCell("En orden", coverage.ok, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
-            CoverageCell("Atención", coverage.attention, MaterialTheme.colorScheme.secondary, Modifier.weight(1f))
-            CoverageCell("No leídas", coverage.unread, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f))
+            CoverageCell("En orden", coverage.ok, Color(LuminaPalette.estadoSinProblema), Modifier.weight(1f))
+            CoverageCell("Atención", coverage.attention, Color(LuminaPalette.estadoAtencion), Modifier.weight(1f))
+            CoverageCell("No leídas", coverage.unread, Color(LuminaPalette.estadoNoLeido), Modifier.weight(1f))
         }
     }
 }
@@ -152,16 +153,18 @@ private fun CoverageCell(label: String, count: Int, color: Color, modifier: Modi
     }
 }
 
-@Composable
-private fun bandColor(band: ScoreBand): Color = when (band) {
-    ScoreBand.LOW -> MaterialTheme.colorScheme.primary
-    ScoreBand.MIDDLE -> MaterialTheme.colorScheme.secondary
-    ScoreBand.HIGH -> MaterialTheme.colorScheme.tertiary
+fun bandInk(band: ScoreBand): Color = when (band) {
+    ScoreBand.LOW -> Color(LuminaPalette.estadoSinProblema)
+    ScoreBand.MIDDLE -> Color(LuminaPalette.estadoRevisar)
+    ScoreBand.HIGH -> Color(LuminaPalette.estadoAtencion)
 }
 
 @Composable
+private fun bandColor(band: ScoreBand): Color = bandInk(band)
+
+@Composable
 private fun sliceColor(index: Int): Color = when (index % 3) {
-    0 -> MaterialTheme.colorScheme.primary
-    1 -> MaterialTheme.colorScheme.secondary
-    else -> MaterialTheme.colorScheme.tertiary
+    0 -> Color(LuminaPalette.textoPrincipal)
+    1 -> Color(LuminaPalette.textoSecundario)
+    else -> Color(LuminaPalette.textoTerciario)
 }

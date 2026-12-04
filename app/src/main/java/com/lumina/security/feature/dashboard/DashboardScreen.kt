@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lumina.security.core.security.ProductLimits
+import com.lumina.security.ui.ToscanaCredit
 
 @Composable
 fun DashboardScreen(
@@ -36,7 +37,7 @@ fun DashboardScreen(
         Text(
             text = "AUDITORÍA LOCAL",
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -69,6 +70,12 @@ fun DashboardScreen(
         Spacer(Modifier.height(28.dp))
         Text(
             text = ProductLimits.DASHBOARD_NOTE,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(24.dp))
+        Text(
+            text = ToscanaCredit.FOOTER,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

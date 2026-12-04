@@ -1,6 +1,8 @@
 package com.lumina.security.feature.settings
 
 import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,6 +29,7 @@ import com.lumina.security.data.local.ReportShare
 import com.lumina.security.domain.HistoryStock
 import com.lumina.security.domain.archiveLine
 import com.lumina.security.domain.confirmText
+import com.lumina.security.ui.ToscanaCredit
 
 @Composable
 fun SettingsScreen(
@@ -120,8 +123,11 @@ fun SettingsScreen(
         item {
             Section(
                 title = "Licencia",
-                body = "Código abierto, Apache-2.0. Orientación informativa: no sustituye una revisión profesional del dispositivo.",
+                body = "Lúmina es de código abierto, Apache-2.0. Orientación informativa: no sustituye una revisión profesional del dispositivo.",
             )
+        }
+        item {
+            CompanySection()
         }
     }
     if (historyErasePrompt) {
@@ -197,6 +203,34 @@ private fun HistoryReports(records: List<ScanRecord>) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CompanySection() {
+    val context = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Quién la desarrolla", style = MaterialTheme.typography.titleMedium)
+        LinkLine(context, "Desarrollado por ${ToscanaCredit.NAME}", ToscanaCredit.SITE)
+        Text(ToscanaCredit.ADDRESS, style = MaterialTheme.typography.bodyLarge)
+        LinkLine(context, "Política de Privacidad", ToscanaCredit.PRIVACY)
+        LinkLine(context, "Términos de Servicio", ToscanaCredit.TERMS)
+        LinkLine(context, "Eliminación de Datos", ToscanaCredit.DELETION)
+        LinkLine(context, "Repositorio de Lúmina", ToscanaCredit.REPOSITORY)
+    }
+}
+
+@Composable
+private fun LinkLine(context: android.content.Context, label: String, url: String) {
+    TextButton(onClick = {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            // El texto del enlace sigue en la pantalla.
+        }
+    }) {
+        Text(label)
     }
 }
 

@@ -41,6 +41,9 @@ import com.lumina.security.core.report.ReportFormat
 import com.lumina.security.core.report.SettingsTargets
 import com.lumina.security.core.report.ScanReport
 import com.lumina.security.core.security.RiskScore
+import com.lumina.security.core.security.ScoreBand
+import com.lumina.security.core.security.ScorePolicy
+import com.lumina.security.ui.LuminaPalette
 import com.lumina.security.data.local.ReportShare
 import com.lumina.security.feature.scan.HistoryRecovery
 
@@ -87,7 +90,7 @@ fun FindingsScreen(
                 Text(
                     text = reading.bandLabel,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = bandInk(ScorePolicy.scoreBand(score.score)),
                 )
                 Text(
                     text = reading.scoreSentence,
@@ -417,7 +420,7 @@ fun FindingDetailScreen(
 @Composable
 private fun DetailBlock(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(ReadableText.withPackageBreaks(value), style = MaterialTheme.typography.bodyLarge)
     }
 }
