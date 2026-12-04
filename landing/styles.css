@@ -560,3 +560,26 @@ code {
     grid-template-columns: 1fr 1fr 1fr 1fr;
   }
 }
+
+/* Resumen, garantías y enlaces «Ver más» */
+main section > ul {
+  max-width: 46rem;
+}
+
+.card p + p {
+  margin-top: 0.6rem;
+}
+
+.card .more {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.titular {
+  margin-top: 0.9rem;
+  font-weight: 650;
+}
+
+details[id] {
+  scroll-margin-top: 1rem;
+}
