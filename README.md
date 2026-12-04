@@ -6,7 +6,7 @@ Auditoría local de la configuración de seguridad de un dispositivo Android.
 
 **Detecta riesgos. Protege tu privacidad. Recupera el control.**
 
-Lúmina es una aplicación defensiva y de código abierto. La versión 0.10.0 lee doce ajustes del propio teléfono —quién puede verte y la salud del dispositivo— y los expresa como porcentaje de su peor estado conjunto. No es un antivirus y no certifica que el dispositivo esté limpio.
+Lúmina es una aplicación defensiva y de código abierto. La versión 0.10.1 lee doce ajustes del propio teléfono —quién puede verte y la salud del dispositivo— y los expresa como porcentaje de su peor estado conjunto. No es un antivirus y no certifica que el dispositivo esté limpio.
 
 Copyright 2026 The Lúmina Authors. Licencia [Apache-2.0](LICENSE).
 
@@ -17,12 +17,12 @@ Desarrollado por [Toscana Systems, S.A.](https://www.toscanasystems.com/). Edifi
 Revisado el 2026-12-04 en `C:\lumina`.
 
 - Doce comprobaciones: tres de vigilancia y nueve de salud del dispositivo. La tercera es VPN activa junto con un certificado de usuario. El máximo teórico es la suma de los techos. La escala no se recorta a 100.
-- `assembleDebug test`: 176 pruebas, 0 fallos. Además, 5 pruebas de Python en `tools/api-check`.
+- `assembleDebug test`: 177 pruebas, 0 fallos. Además, 5 pruebas de Python en `tools/api-check`.
 - Historial cifrado. El sobre sigue en el byte 1. El texto nuevo es `LUMINA2` y guarda el valor leído. `LUMINA1` se sigue leyendo; su informe dice que no tiene ese valor.
 - `historyFileBytesDoNotContainPackageNames` arma el registro con `com.ejemplo.oyente`, `com.otro.oyente`, `com.ejemplo.admin` y `com.ejemplo/.Servicio`. Ninguno aparece en el texto que se cifra ni en los bytes de `scan-history.bin`. El archivo sí conserva «2 oyentes» y «1 administrador no de sistema». `CN=NO-DEBE-APARECER` tampoco entra.
 - Informe en texto, Markdown y PDF, desde el análisis abierto y desde Acerca de.
 - Dos permisos: `ACCESS_NETWORK_STATE` (normal) y `PACKAGE_USAGE_STATS` (acceso de uso, opcional, lo concede el usuario). Hay `<queries>` para `MAIN`/`LAUNCHER`. No hay `QUERY_ALL_PACKAGES`.
-- Esta copia es 0.10.0, versionCode 13, para instalarse encima de la 0.9.0.
+- Esta copia es 0.10.1, versionCode 14, para instalarse encima de la 0.10.0.
 
 ## Qué revisa
 
