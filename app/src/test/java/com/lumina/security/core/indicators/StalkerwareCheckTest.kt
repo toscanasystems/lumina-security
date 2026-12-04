@@ -3,6 +3,7 @@ package com.lumina.security.core.indicators
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import com.lumina.security.feature.apps.stalkerwareLine
 import org.junit.Test
 
 class StalkerwareCheckTest {
@@ -83,5 +84,13 @@ class StalkerwareCheckTest {
     fun aKnownEntryFromTheLoadedListMatches() {
         val matches = StalkerwareCheck.matchPackage("com.thetruth", KnownStalkerware.entries)
         assertEquals(listOf("TheTruthSpy"), matches.map { it.family })
+    }
+
+    @Test
+    fun lineaSinCoincidenciasCitaLaFuenteSinVeredictoDeMalware() {
+        val line = stalkerwareLine(emptyList())
+        assertTrue(line.contains("Echap"))
+        assertTrue(line.contains("CC BY 4.0"))
+        assertFalse(line.contains("malware", ignoreCase = true))
     }
 }

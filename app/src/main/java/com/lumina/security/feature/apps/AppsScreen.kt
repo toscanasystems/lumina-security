@@ -220,7 +220,7 @@ fun stalkerwareLine(apps: List<AppSight>): String {
     } else {
         "$matched aplicaciones coinciden con la lista de stalkerware. ${KnownStalkerware.MATCH_NOTE}"
     }
-    return "$head ${KnownStalkerware.HIDDEN_NOTE}"
+    return "$head Fuente: ${KnownStalkerware.SOURCE}, lista del ${KnownStalkerware.LISTED_ON}. ${KnownStalkerware.HIDDEN_NOTE}"
 }
 
 fun sdkScanLine(scan: SdkScanState): String? = when {
