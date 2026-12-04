@@ -105,6 +105,7 @@ object AppAnalysisReport {
             row("Tráfico sin cifrar", yesNo(facts.cleartextTraffic))
             row("Firmante", facts.signerSubject ?: "sin dato")
             row("SHA-256 del certificado", facts.signerSha256 ?: "sin dato")
+            row("SHA-1 del certificado", facts.signerSha1 ?: "sin dato")
             row("Permisos pedidos", facts.requestedPermissions.size.toString())
             if (facts.componentsRead) {
                 row("Servicios / receptores / proveedores", "${facts.services.size} / ${facts.receivers.size} / ${facts.providers.size}")
@@ -158,7 +159,11 @@ object AppAnalysisReport {
                 "cleartext_traffic" to facts.cleartextTraffic,
                 "signer_subject" to facts.signerSubject,
                 "signer_sha256" to facts.signerSha256,
+                "signer_sha1" to facts.signerSha1,
             ),
+            "stalkerware_matches" to analysis.stalkerware.map {
+                linkedMapOf("family" to it.family, "via" to it.via.name.lowercase(), "source" to it.source)
+            },
             "summary" to linkedMapOf<String, Any?>().also { map ->
                 AppSeverity.entries.forEach { map[it.name.lowercase()] = analysis.count(it) }
             },

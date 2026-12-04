@@ -45,6 +45,8 @@ import com.lumina.security.core.indicators.KnownIndicators
 import com.lumina.security.core.indicators.KnownTrackers
 import com.lumina.security.core.indicators.ObservedApp
 import com.lumina.security.core.indicators.TrackerAssessment
+import com.lumina.security.core.indicators.KnownStalkerware
+import com.lumina.security.core.indicators.StalkerwareCheck
 import com.lumina.security.core.indicators.TrackerCheck
 import com.lumina.security.feature.scan.SdkScanState
 import java.text.DateFormat
@@ -64,6 +66,7 @@ fun AppsScreen(
     onAnalyze: (String) -> Unit = {},
     onPickApk: () -> Unit = {},
     onScanSdks: () -> Unit = {},
+    onOpenActivity: () -> Unit = {},
     nowMillis: Long = System.currentTimeMillis(),
     modifier: Modifier = Modifier,
 ) {
@@ -92,7 +95,7 @@ fun AppsScreen(
     }
     Column(modifier = modifier.fillMaxSize()) {
         Text(
-            text = discreetNotes(indicatorNote(indicators), trackerNote(trackers)),
+            text = discreetNotes(indicatorNote(indicators), trackerNote(trackers)) + " " + stalkerwareLine(apps),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
@@ -102,6 +105,7 @@ fun AppsScreen(
             canScan = loaded && AppInventory.count(apps, AppListFilter.USER) > 0,
             onPickApk = onPickApk,
             onScanSdks = onScanSdks,
+            onOpenActivity = onOpenActivity,
         )
         FilterRow(
             apps = apps,
@@ -183,6 +187,7 @@ private fun ActionRow(
     canScan: Boolean,
     onPickApk: () -> Unit,
     onScanSdks: () -> Unit,
+    onOpenActivity: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -191,6 +196,7 @@ private fun ActionRow(
     ) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onPickApk) { Text("Analizar un APK") }
+            TextButton(onClick = onOpenActivity) { Text("Actividad reciente") }
             TextButton(onClick = onScanSdks, enabled = canScan && !sdkScan.running) {
                 Text("Buscar SDKs en las apps de usuario")
             }
@@ -203,6 +209,18 @@ private fun ActionRow(
             )
         }
     }
+}
+
+fun stalkerwareLine(apps: List<AppSight>): String {
+    val entries = KnownStalkerware.entries
+    if (entries.none { StalkerwareCheck.accepts(it) }) return KnownStalkerware.EMPTY_NOTE
+    val matched = apps.count { StalkerwareCheck.matchPackage(it.packageName, entries).isNotEmpty() }
+    val head = if (matched == 0) {
+        KnownStalkerware.NONE_NOTE
+    } else {
+        "$matched aplicaciones coinciden con la lista de stalkerware. ${KnownStalkerware.MATCH_NOTE}"
+    }
+    return "$head ${KnownStalkerware.HIDDEN_NOTE}"
 }
 
 fun sdkScanLine(scan: SdkScanState): String? = when {
@@ -289,6 +307,7 @@ private fun AppRow(
     trackerHits: List<com.lumina.security.core.indicators.TrackerHit> = emptyList(),
     onAnalyze: (String) -> Unit = {},
 ) {
+    val stalkerware = StalkerwareCheck.matchPackage(app.packageName, KnownStalkerware.entries)
     var open by remember(app.packageName, highlighted) { mutableStateOf(highlighted) }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -316,6 +335,12 @@ private fun AppRow(
                     Text(hit.family)
                     Text(hit.source, style = MaterialTheme.typography.bodySmall)
                     Text(KnownIndicators.MATCH_NOTE)
+                }
+                stalkerware.forEach { match ->
+                    Text(match.family, color = MaterialTheme.colorScheme.error)
+                    Text("Coincide por ${match.via.label}.", style = MaterialTheme.typography.bodySmall)
+                    Text(match.source, style = MaterialTheme.typography.bodySmall)
+                    Text(KnownStalkerware.MATCH_NOTE)
                 }
                 trackerHits.distinctBy { it.sdkName }.forEach { hit ->
                     Text(hit.sdkName)

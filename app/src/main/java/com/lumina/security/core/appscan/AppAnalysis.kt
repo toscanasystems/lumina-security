@@ -1,5 +1,6 @@
 package com.lumina.security.core.appscan
 
+import com.lumina.security.core.indicators.StalkerwareMatch
 import com.lumina.security.core.indicators.TrackerHit
 
 /**
@@ -43,6 +44,7 @@ data class AppFacts(
     val providers: List<ComponentFact>,
     val signerSubject: String?,
     val signerSha256: String?,
+    val signerSha1: String? = null,
 )
 
 data class AppFinding(
@@ -62,6 +64,7 @@ data class AppAnalysis(
     val apkNote: String?,
     val classesRead: Int,
     val dexFiles: Int,
+    val stalkerware: List<StalkerwareMatch> = emptyList(),
 ) {
     fun count(severity: AppSeverity): Int = findings.count { it.severity == severity }
 

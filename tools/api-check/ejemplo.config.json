@@ -1,0 +1,8 @@
+{
+  "owner_declaration": "Soy responsable de este servicio y autorizo la revisión.",
+  "base_url": "https://api.ejemplo.invalid",
+  "endpoints": [
+    { "path": "/salud", "requires_auth": false },
+    { "path": "/v1/expedientes", "requires_auth": true }
+  ]
+}

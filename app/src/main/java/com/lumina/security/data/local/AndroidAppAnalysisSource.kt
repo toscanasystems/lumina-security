@@ -15,6 +15,7 @@ import com.lumina.security.core.appscan.ApkDexScanner
 import com.lumina.security.core.appscan.ComponentFact
 import com.lumina.security.core.indicators.KnownTracker
 import com.lumina.security.core.indicators.KnownTrackers
+import com.lumina.security.core.indicators.StalkerwareCheck
 import com.lumina.security.core.indicators.TrackerCheck
 import com.lumina.security.core.indicators.TrackerHit
 import com.lumina.security.domain.AppAnalysisSource
@@ -95,10 +96,12 @@ class AndroidAppAnalysisSource(
             scan.failed -> "No se pudo abrir el APK. No se buscaron SDKs."
             else -> "El APK no trae archivos DEX que Lúmina pueda leer. No se buscaron SDKs."
         }
+        val stalkerware = StalkerwareCheck.matchApp(facts.packageName, facts.signerSha1)
         return AppAnalysis(
             origin = origin,
             facts = facts,
-            findings = AppStaticAnalyzer.analyze(facts, hits),
+            findings = AppStaticAnalyzer.analyze(facts, hits, stalkerware),
+            stalkerware = stalkerware,
             trackerHits = hits,
             apkRead = read,
             apkNote = note,
@@ -194,8 +197,9 @@ class AndroidAppAnalysisSource(
             services = info.services?.map { ComponentFact(it.name, it.exported, it.permission) }.orEmpty(),
             receivers = info.receivers?.map { ComponentFact(it.name, it.exported, it.permission) }.orEmpty(),
             providers = info.providers?.map { ComponentFact(it.name, it.exported, providerPermission(it)) }.orEmpty(),
-            signerSubject = certificate?.first,
-            signerSha256 = certificate?.second,
+            signerSubject = certificate?.subject,
+            signerSha256 = certificate?.sha256,
+            signerSha1 = certificate?.sha1,
         )
     }
 
@@ -224,15 +228,18 @@ class AndroidAppAnalysisSource(
             info.signatures?.firstOrNull()?.toByteArray()
         }
 
-    private fun parseCertificate(bytes: ByteArray): Pair<String?, String?> {
+    private class CertificateFacts(val subject: String?, val sha256: String, val sha1: String)
+
+    private fun parseCertificate(bytes: ByteArray): CertificateFacts {
         val subject = try {
             val cert = CertificateFactory.getInstance("X.509").generateCertificate(ByteArrayInputStream(bytes))
             (cert as? X509Certificate)?.subjectX500Principal?.name
         } catch (_: Exception) {
             null
         }
-        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
-        return subject to digest.joinToString("") { "%02x".format(it) }
+        fun hex(algorithm: String) =
+            MessageDigest.getInstance(algorithm).digest(bytes).joinToString("") { "%02x".format(it) }
+        return CertificateFacts(subject, hex("SHA-256"), hex("SHA-1"))
     }
 
     private companion object {

@@ -15,6 +15,8 @@ import com.lumina.security.core.indicators.TrackerHit
 import com.lumina.security.core.report.AppAnalysisReport
 import com.lumina.security.core.report.AppReportFormat
 import com.lumina.security.core.report.ForensicReport
+import com.lumina.security.core.activity.ActivityInsights
+import com.lumina.security.domain.AppActivitySource
 import com.lumina.security.domain.AppAnalysisSource
 import com.lumina.security.domain.DeviceSnapshotSource
 import com.lumina.security.domain.LaunchableAppsSource
@@ -42,6 +44,7 @@ class ScanViewModel(
     },
     private val clock: () -> Long = { System.currentTimeMillis() },
     private val appAnalysis: AppAnalysisSource = AppAnalysisSource.Unavailable,
+    private val appActivity: AppActivitySource = AppActivitySource.Unavailable,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ScanUiState(appVersion = appVersion))
     val uiState: StateFlow<ScanUiState> = _uiState.asStateFlow()
@@ -377,6 +380,48 @@ class ScanViewModel(
         _uiState.update { it.copy(appReportExport = null) }
     }
 
+    fun openActivity() {
+        _uiState.update { it.copy(destination = LuminaDestination.Activity) }
+        refreshActivity()
+    }
+
+    fun refreshActivity() {
+        if (_uiState.value.activity.loading) return
+        _uiState.update { it.copy(activity = it.activity.copy(loading = true, note = null)) }
+        viewModelScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val granted = appActivity.accessGranted()
+                    granted to if (granted) appActivity.read(ActivityInsights.PERIOD_DAYS) else emptyList()
+                }
+            }
+            _uiState.update { state ->
+                result.fold(
+                    onSuccess = { (granted, rows) ->
+                        state.copy(
+                            activity = ActivityState(
+                                loading = false,
+                                accessGranted = granted,
+                                loaded = true,
+                                rows = rows,
+                                note = null,
+                            ),
+                        )
+                    },
+                    onFailure = {
+                        state.copy(
+                            activity = ActivityState(
+                                loading = false,
+                                loaded = true,
+                                note = "No se pudo leer la actividad. No se afirma nada sobre las aplicaciones.",
+                            ),
+                        )
+                    },
+                )
+            }
+        }
+    }
+
     fun scanSdks() {
         val state = _uiState.value
         if (state.sdkScan.running) return
@@ -441,6 +486,7 @@ class ScanViewModel(
                     destination = state.appsReturn,
                     focusedPackage = null,
                 )
+                LuminaDestination.Activity -> state.copy(destination = LuminaDestination.Apps)
                 LuminaDestination.AppReport -> state.copy(
                     destination = LuminaDestination.Apps,
                     appReport = null,

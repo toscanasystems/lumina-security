@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lumina.security.feature.activity.ActivityScreen
 import com.lumina.security.feature.appreport.AppReportScreen
 import com.lumina.security.feature.apps.AppsScreen
 import com.lumina.security.feature.dashboard.DashboardScreen
@@ -104,6 +105,11 @@ fun LuminaHost(viewModel: ScanViewModel) {
                     onAnalyze = viewModel::analyzeApp,
                     onPickApk = { apkPicker.launch(arrayOf("*/*")) },
                     onScanSdks = viewModel::scanSdks,
+                    onOpenActivity = viewModel::openActivity,
+                )
+                LuminaDestination.Activity -> ActivityScreen(
+                    state = state.activity,
+                    onRefresh = viewModel::refreshActivity,
                 )
                 LuminaDestination.AppReport -> AppReportScreen(
                     analysis = state.appReport,
@@ -140,4 +146,5 @@ private fun titleFor(destination: LuminaDestination): String = when (destination
     LuminaDestination.Settings -> "Acerca de"
     LuminaDestination.Apps -> "Aplicaciones"
     LuminaDestination.AppReport -> "Informe de la aplicación"
+    LuminaDestination.Activity -> "Actividad reciente"
 }

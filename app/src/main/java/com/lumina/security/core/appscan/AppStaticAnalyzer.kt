@@ -1,6 +1,7 @@
 package com.lumina.security.core.appscan
 
 import com.lumina.security.core.apps.AppInventory
+import com.lumina.security.core.indicators.StalkerwareMatch
 import com.lumina.security.core.indicators.TrackerHit
 
 /**
@@ -18,8 +19,24 @@ object AppStaticAnalyzer {
 
     private const val MAX_NAMES = 6
 
-    fun analyze(facts: AppFacts, trackerHits: List<TrackerHit>): List<AppFinding> {
+    fun analyze(
+        facts: AppFacts,
+        trackerHits: List<TrackerHit>,
+        stalkerware: List<StalkerwareMatch> = emptyList(),
+    ): List<AppFinding> {
         val findings = ArrayList<AppFinding>()
+        stalkerware.groupBy { it.family }.forEach { (family, matches) ->
+            val via = matches.map { it.via.label }.distinct().joinToString(" y ")
+            findings += AppFinding(
+                id = "stalkerware:$family",
+                severity = AppSeverity.HIGH,
+                title = "Coincide con un indicador de stalkerware: $family",
+                detail = "Coincide por $via con la lista pública de Echap. No confirma que sea stalkerware: " +
+                    "la lista no garantiza exactitud y puede haber falsos positivos.",
+                recommendation = "Si no instalaste esta aplicación tú, revisa quién tuvo acceso al teléfono. " +
+                    "Quitarla puede avisar a quien la puso; si hay riesgo, busca apoyo antes.",
+            )
+        }
         if (facts.debuggable) {
             findings += AppFinding(
                 id = "debuggable",

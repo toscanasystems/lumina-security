@@ -3,6 +3,7 @@ package com.lumina.security.feature.scan
 import com.lumina.security.core.apps.AppInventory
 import com.lumina.security.core.apps.AppListFilter
 import com.lumina.security.core.apps.AppSight
+import com.lumina.security.core.activity.AppUsage
 import com.lumina.security.core.appscan.AppAnalysis
 import com.lumina.security.core.history.ScanComparison
 import com.lumina.security.core.indicators.TrackerHit
@@ -19,6 +20,7 @@ enum class LuminaDestination {
     Settings,
     Apps,
     AppReport,
+    Activity,
 }
 
 enum class ScanPhase {
@@ -65,6 +67,7 @@ data class ScanUiState(
     val appReportNote: String? = null,
     val appReportExport: AppReportExport? = null,
     val sdkScan: SdkScanState = SdkScanState(),
+    val activity: ActivityState = ActivityState(),
 )
 
 data class ForensicExport(
@@ -76,6 +79,15 @@ data class AppReportExport(
     val fileName: String,
     val mime: String,
     val body: String,
+)
+
+/** Actividad reciente que Android ya registra. Exige el acceso de uso. */
+data class ActivityState(
+    val loading: Boolean = false,
+    val accessGranted: Boolean = false,
+    val loaded: Boolean = false,
+    val rows: List<AppUsage> = emptyList(),
+    val note: String? = null,
 )
 
 /** Búsqueda de SDKs en las aplicaciones de usuario. No entra al historial ni a la puntuación. */

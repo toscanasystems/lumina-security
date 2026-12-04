@@ -8,18 +8,18 @@ Dentro de alcance:
 
 - La aplicación lee datos para los que no hace falta un permiso peligroso.
 - Un hallazgo presenta como hecho algo que el código no leyó.
-- La aplicación pide red, identificadores o permisos peligrosos. El único permiso es `ACCESS_NETWORK_STATE`, justificado abajo.
+- La aplicación pide red, identificadores o permisos peligrosos. Hay dos permisos, `ACCESS_NETWORK_STATE` (normal) y `PACKAGE_USAGE_STATS` (acceso de uso, opcional), justificados abajo.
 - Se puede hacer creer al usuario que Lúmina detectó malware o confirmó una infección.
 
 Fuera de alcance:
 
-- Detectar spyware, Pegasus u otros implantes. Lúmina no lo hace y un informe que lo pida se rechaza.
+- Detectar spyware, Pegasus u otros implantes por su comportamiento. Lúmina solo compara contra listas públicas citadas (MVT y Echap) y no confirma infecciones; un informe que pida más se rechaza.
 - Vulnerabilidades del sistema operativo o del fabricante. La app solo muestra ajustes que el sistema ya expone.
 - El estado de seguridad del teléfono de quien reporta. Eso no es un defecto de Lúmina.
 
 ## ACCESS_NETWORK_STATE
 
-Lúmina declara un solo permiso: `android.permission.ACCESS_NETWORK_STATE`.
+Lúmina declara dos permisos. El primero es `android.permission.ACCESS_NETWORK_STATE`; el segundo, `PACKAGE_USAGE_STATS`, se explica en su sección.
 
 Es de nivel de protección normal. Se concede al instalar y no muestra un diálogo en tiempo de ejecución. No es un permiso peligroso y no otorga `INTERNET`.
 
@@ -30,6 +30,12 @@ Sin ese permiso, esas llamadas pueden lanzar `SecurityException` o no devolver l
 No lee paquetes, DNS, el contenido del túnel ni el nombre de la aplicación que creó la VPN. Esa lectura no lista aplicaciones instaladas.
 
 La interfaz muestra esta limitación en los resultados y en Acerca de: la revisión solo mira la red activa. Una VPN que no sea esa red no aparece.
+
+## PACKAGE_USAGE_STATS
+
+Es el acceso de uso. No se concede al instalar: el usuario lo activa a mano en Ajustes y la aplicación funciona sin él. Lo usa solo la pantalla Actividad reciente (`AndroidAppActivitySource`), que lee `UsageStatsManager` y `NetworkStatsManager`: tiempo en primer plano y datos móviles y Wi-Fi por aplicación de los últimos 7 días.
+
+No ejecuta ni intercepta otras aplicaciones, no ve su tráfico ni los dominios a los que se conectan, y no lee mensajes, cámara, micrófono, contactos ni ubicación. Sin el acceso, la pantalla solo explica cómo concederlo. No puntúa y no entra al historial.
 
 ## Historial local
 

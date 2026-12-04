@@ -393,3 +393,135 @@ Son 316 firmas, de 214 SDKs. Una sola fuente: Exodus Privacy, `https://reports.e
 | `com.uc.crashsdk` | Yueying Crash SDK | Crash reporting, Analytics | 2023-12-05 |
 | `com.uc2.crashsdk` | Yueying Crash SDK | Crash reporting, Analytics | 2023-12-05 |
 
+
+## Stalkerware (Echap)
+
+Lúmina compara el nombre de paquete de cada aplicación visible, y la huella SHA-1 del certificado al analizar una aplicación, con los indicadores públicos de stalkerware de Echap (Coalition Against Stalkerware).
+
+- Fuente: https://github.com/AssoEchap/stalkerware-indicators, archivo `ioc.yaml`. Último cambio del repositorio al copiar: 2026-10-20. Copiado el 2026-12-04.
+- Licencia de los datos: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Atribución: Echap, Coalition Against Stalkerware.
+- Se copian 616 nombres de paquete y 473 huellas SHA-1 de certificado, de 118 familias. Se omiten 15 entradas que en la fuente solo traen dominios. No se copian dominios.
+- La coincidencia es exacta. Un prefijo o un nombre parecido no cuenta.
+- Echap avisa de que no garantiza que la lista sea exacta. Una coincidencia no confirma stalkerware y no coincidir no significa que no haya. El stalkerware suele ocultar su icono y Lúmina solo ve las aplicaciones con icono de inicio.
+- No puntúa y no entra al historial cifrado. Los datos están en `KnownStalkerware.kt`.
+
+| Familia | Paquetes | Certificados |
+| --- | ---: | ---: |
+| TheTruthSpy | 10 | 16 |
+| HelloSpy | 19 | 9 |
+| SpyAdvice | 1 | 1 |
+| Reptilicus | 10 | 8 |
+| PhoneSheriff | 12 | 2 |
+| OwnSpy | 2 | 2 |
+| Cocospy | 28 | 6 |
+| VIPTrack | 3 | 3 |
+| EasyLogger | 5 | 7 |
+| Hoverwatch | 32 | 10 |
+| LetMeSpy | 10 | 4 |
+| Snoopza | 17 | 5 |
+| TrackMyPhones | 21 | 10 |
+| FlexiSpy | 4 | 9 |
+| Cerberus | 10 | 8 |
+| mSpy | 11 | 8 |
+| MeuSpy | 21 | 20 |
+| AppSpy | 5 | 6 |
+| MobileTrackerFree | 39 | 43 |
+| iKeyMonitor | 8 | 9 |
+| PanSpy | 1 | 1 |
+| AndroidLost | 2 | 1 |
+| Metasploit | 1 | 0 |
+| Spy24 | 6 | 2 |
+| CatWatchful | 3 | 13 |
+| HighsterMobile | 4 | 2 |
+| iMonitorSpy | 2 | 3 |
+| MobileTool | 3 | 2 |
+| ShadowSpy | 3 | 3 |
+| SpyHuman | 7 | 6 |
+| uMobix | 3 | 3 |
+| Spymie | 1 | 1 |
+| TheOneSpy | 2 | 3 |
+| ClevGuard | 2 | 2 |
+| EasyPhoneTrack | 5 | 4 |
+| bark | 1 | 1 |
+| SpyLive360 | 5 | 2 |
+| XNSpy | 3 | 1 |
+| MobiSpy | 1 | 1 |
+| NeoSpy | 2 | 1 |
+| AllTracker | 4 | 7 |
+| SpyPhoneApp | 3 | 3 |
+| AndroidMonitor | 1 | 2 |
+| TalkLog | 3 | 2 |
+| SpyMasterPro | 2 | 3 |
+| FreeAndroidSpy | 2 | 1 |
+| NetSpy | 1 | 1 |
+| Spyier | 1 | 0 |
+| CouplerTracker | 2 | 2 |
+| GPSTrackerLoki | 2 | 1 |
+| SpyApp247 | 1 | 0 |
+| SpyMug | 1 | 1 |
+| WtSpy | 2 | 1 |
+| Xnore | 1 | 1 |
+| EspiaoAndroid | 1 | 1 |
+| pcTattletale | 1 | 2 |
+| SpyEra | 1 | 1 |
+| AntiFurtoDroid | 1 | 1 |
+| CallSMSTracker | 2 | 2 |
+| AiSpyer | 1 | 2 |
+| SpyToApp | 1 | 1 |
+| BlurSpy | 1 | 1 |
+| AppMia | 1 | 1 |
+| SecretCamRecorder | 1 | 0 |
+| Unisafe | 4 | 5 |
+| TrackView | 38 | 3 |
+| TrackingSmartphone | 3 | 4 |
+| SpyphoneMobileTracker | 2 | 1 |
+| OneLocator | 1 | 1 |
+| RealtimeSpy | 14 | 18 |
+| AndroidPolice | 104 | 101 |
+| MonitorUltra | 1 | 1 |
+| TheWiSpy | 1 | 1 |
+| Observer | 2 | 5 |
+| Mrecorder | 4 | 2 |
+| PhoneSpy | 2 | 2 |
+| ShadySpy | 1 | 2 |
+| AbsoluTrack | 10 | 7 |
+| SmartKeylogger | 1 | 1 |
+| Traccar | 2 | 4 |
+| SpyNote | 2 | 1 |
+| FlashKeylogger | 3 | 1 |
+| MobiStealth | 5 | 2 |
+| SMSForward | 1 | 1 |
+| Ahmyth | 2 | 1 |
+| xHunter | 1 | 0 |
+| BosSpy | 1 | 1 |
+| Fenced | 2 | 1 |
+| RastreadorDeNamorado | 1 | 0 |
+| SwiftMobileSpy | 0 | 1 |
+| Trackji | 1 | 1 |
+| XDSpy | 1 | 2 |
+| XploitSPY | 1 | 0 |
+| SpySMS | 1 | 0 |
+| DroidWatcher | 1 | 0 |
+| Spyzier | 1 | 0 |
+| AndroidSpyApp | 1 | 0 |
+| SpyDroid | 1 | 0 |
+| SpyAppGhazi | 1 | 0 |
+| Curiosus | 1 | 0 |
+| LoveSpy | 1 | 0 |
+| ISpy | 1 | 0 |
+| PatanSpyApp | 1 | 0 |
+| Dash | 1 | 0 |
+| SpyApp | 1 | 3 |
+| MySpyApps | 1 | 1 |
+| OneSpy | 4 | 3 |
+| WheresMyDroid | 1 | 1 |
+| WiseMo | 2 | 1 |
+| FindMyKids | 2 | 1 |
+| BrunoEspiao | 4 | 4 |
+| Spyone | 10 | 7 |
+| eagleSPY | 1 | 1 |
+| PhoneMonitor | 2 | 0 |
+| Buhsam | 1 | 1 |
+| AndroRat | 1 | 0 |
+| Msafely | 1 | 4 |
+| Stalkerware | 1 | 1 |

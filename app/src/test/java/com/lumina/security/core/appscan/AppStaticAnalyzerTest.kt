@@ -1,5 +1,7 @@
 package com.lumina.security.core.appscan
 
+import com.lumina.security.core.indicators.StalkerwareMatch
+import com.lumina.security.core.indicators.StalkerwareVia
 import com.lumina.security.core.indicators.TrackerHit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -139,4 +141,16 @@ class AppStaticAnalyzerTest {
         assertEquals(ranks.sortedDescending(), ranks)
         assertFalse(ids(facts).isEmpty())
     }
-}
+
+    @Test
+    fun aStalkerwareMatchIsHighAndSaysItDoesNotConfirm() {
+        val matches = listOf(
+            StalkerwareMatch("Ejemplo Spy", StalkerwareVia.PACKAGE, "Fuente de prueba"),
+            StalkerwareMatch("Ejemplo Spy", StalkerwareVia.CERTIFICATE, "Fuente de prueba"),
+        )
+        val finding = AppStaticAnalyzer.analyze(quiet, emptyList(), matches).single()
+        assertEquals("stalkerware:Ejemplo Spy", finding.id)
+        assertEquals(AppSeverity.HIGH, finding.severity)
+        assertTrue(finding.detail.contains("nombre de paquete y huella SHA-1 del certificado"))
+        assertTrue(finding.detail.contains("No confirma"))
+    }}

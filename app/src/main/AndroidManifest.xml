@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
       ACCESS_NETWORK_STATE is a normal permission, granted at install.
@@ -7,6 +8,17 @@
       It does not expose traffic, messages, camera, microphone, contacts, or location.
     -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!--
+      PACKAGE_USAGE_STATS es el acceso de uso. No se concede al instalar: el usuario lo activa a mano
+      en Ajustes, y la aplicación funciona sin él. Solo sirve para la pantalla Actividad reciente:
+      tiempo en primer plano y datos por aplicación de los últimos 7 días, de las estadísticas que
+      Android ya guarda. No permite ejecutar ni interceptar otras aplicaciones, ni ver mensajes,
+      cámara, micrófono, contactos o ubicación.
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <!--
       Visibilidad de paquetes. No es un permiso y no es QUERY_ALL_PACKAGES.

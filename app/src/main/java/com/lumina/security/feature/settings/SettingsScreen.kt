@@ -78,7 +78,7 @@ fun SettingsScreen(
         item {
             Section(
                 title = "Privacidad",
-                body = "No hay telemetría, publicidad ni rastreadores. El análisis no sale del dispositivo. ${ProductLimits.HISTORY_NOTE} Desde esta pantalla se puede borrar el historial guardado, el archivo activo y los archivados, después de confirmar. El informe de un análisis se arma en el teléfono, en texto, Markdown o PDF, y solo sale si quien usa el teléfono lo comparte con el diálogo del sistema. El informe forense también se arma aquí y solo sale por ese diálogo. La copia de seguridad está desactivada. El único permiso es ACCESS_NETWORK_STATE, normal y concedido al instalar: solo permite ver si la red activa usa transporte VPN. No muestra el tráfico. ${ProductLimits.VPN_ACTIVE_NETWORK_LIMIT}",
+                body = "No hay telemetría, publicidad ni rastreadores. El análisis no sale del dispositivo. ${ProductLimits.HISTORY_NOTE} Desde esta pantalla se puede borrar el historial guardado, el archivo activo y los archivados, después de confirmar. El informe de un análisis se arma en el teléfono, en texto, Markdown o PDF, y solo sale si quien usa el teléfono lo comparte con el diálogo del sistema. El informe forense también se arma aquí y solo sale por ese diálogo. La copia de seguridad está desactivada. ACCESS_NETWORK_STATE es normal y se concede al instalar: solo permite ver si la red activa usa transporte VPN. No muestra el tráfico. El acceso de uso (PACKAGE_USAGE_STATS) lo concedes tú en Ajustes, es opcional y solo sirve para Actividad reciente. ${ProductLimits.VPN_ACTIVE_NETWORK_LIMIT}",
             )
         }
         item {
