@@ -1,5 +1,6 @@
 package com.lumina.security.core.apps
 
+import com.lumina.security.core.report.visibleHeading
 import com.lumina.security.core.history.ScanHistoryCodec
 import com.lumina.security.feature.scan.ScanUiState
 import com.lumina.security.core.history.ScanRecord
@@ -195,6 +196,10 @@ class AppInventoryTest {
         )
         assertEquals(listOf(recentNewerUpdate.packageName), onlyRecent.filterIsInstance<AppListRow.Entry>().map { it.app.packageName })
         assertTrue(onlyRecent.none { it is AppListRow.OlderHeading })
+        val onlyOld = AppInventory.rows(listOf(oldButJustUpdated), now, recentOnly = false)
+        assertTrue(onlyOld.none { it is AppListRow.RecentHeading })
+        assertEquals(null, visibleHeading(AppInventory.RECENT_HEADING, 0))
+        assertEquals(AppInventory.OLDER_HEADING, visibleHeading(AppInventory.OLDER_HEADING, 1))
     }
 
     @Test

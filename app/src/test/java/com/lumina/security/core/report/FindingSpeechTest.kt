@@ -107,4 +107,13 @@ class FindingSpeechTest {
         assertTrue(marker.isNotEmpty())
         assertTrue(found.contains(marker))
     }
+
+    @Test
+    fun eachStatusCarriesTextAndEnoughContrast() {
+        FindingStatus.entries.forEach { status ->
+            assertTrue(status.label.isNotBlank())
+            assertTrue(contrastRatio(status.foreground, status.background) >= 4.5)
+        }
+        assertEquals(null, visibleHeading("Indicadores", 0))
+    }
 }

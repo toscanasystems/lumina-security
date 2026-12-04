@@ -6,12 +6,36 @@ import com.lumina.security.core.model.Finding
 import com.lumina.security.core.model.Severity
 import com.lumina.security.core.model.needsAttention
 
-enum class FindingStatus(val label: String) {
-    ATTENTION("Pide atención"),
-    REVIEW("Conviene revisar"),
-    CLEAR("Sin problema"),
-    UNREAD("No se pudo leer"),
+enum class FindingStatus(
+    val label: String,
+    val background: Long,
+    val foreground: Long,
+) {
+    ATTENTION("Pide atención", 0xFF8C1D18, 0xFFFFFFFF),
+    REVIEW("Conviene revisar", 0xFF5C3B00, 0xFFFFF8E7),
+    CLEAR("Sin problema", 0xFF0A4F49, 0xFFFFFFFF),
+    UNREAD("No se pudo leer", 0xFF3A3A3E, 0xFFFFFFFF),
 }
+
+fun contrastRatio(foreground: Long, background: Long): Double {
+    val lighter = maxOf(relativeLuminance(foreground), relativeLuminance(background))
+    val darker = minOf(relativeLuminance(foreground), relativeLuminance(background))
+    return (lighter + 0.05) / (darker + 0.05)
+}
+
+private fun relativeLuminance(color: Long): Double {
+    fun channel(value: Int): Double {
+        val s = value / 255.0
+        return if (s <= 0.03928) s / 12.92 else Math.pow((s + 0.055) / 1.055, 2.4)
+    }
+    val red = channel(((color shr 16) and 0xFF).toInt())
+    val green = channel(((color shr 8) and 0xFF).toInt())
+    val blue = channel((color and 0xFF).toInt())
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+/** Un bloque sin elementos no lleva encabezado. */
+fun visibleHeading(title: String, count: Int): String? = if (count <= 0) null else title
 
 data class FindingSpeech(
     val status: FindingStatus,

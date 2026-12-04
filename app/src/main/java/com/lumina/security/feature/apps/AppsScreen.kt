@@ -30,13 +30,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lumina.security.core.apps.AppInventory
 import com.lumina.security.core.apps.AppListFilter
 import com.lumina.security.core.apps.AppListRow
 import com.lumina.security.core.apps.AppSight
 import com.lumina.security.core.apps.AppTag
+import com.lumina.security.core.report.visibleHeading
 import com.lumina.security.core.indicators.IndicatorAssessment
 import com.lumina.security.core.indicators.IndicatorCheck
 import com.lumina.security.core.indicators.KnownIndicators
@@ -83,26 +83,19 @@ fun AppsScreen(
     LaunchedEffect(focusedPackage, filter, rows.size) {
         if (scrollTo >= 0) listState.animateScrollToItem(scrollTo)
     }
-    LazyColumn(
-        state = listState,
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Text(
-                text = AppInventory.VISIBILITY_NOTE,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(indicatorNote(indicators), style = MaterialTheme.typography.bodyMedium)
-            Text(trackerNote(trackers), style = MaterialTheme.typography.bodyMedium)
-            Text(KnownTrackers.UNREAD_NOTE, style = MaterialTheme.typography.bodyMedium)
-        }
-        item {
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+    Column(modifier = modifier.fillMaxSize()) {
+        Text(
+            text = discreetNotes(indicatorNote(indicators), trackerNote(trackers)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+        )
+        Row(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
                 AppInventory.filterOrder.forEach { item ->
                     val title = "${item.label()} ${AppInventory.count(apps, item)}"
                     if (item == filter) {
@@ -120,8 +113,15 @@ fun AppsScreen(
                         Text("Últimos 30 días ${recent.size}")
                     }
                 }
-            }
         }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
         if (!loaded) {
             item { Text("Leyendo las aplicaciones que el sistema deja ver.") }
         }
@@ -144,8 +144,8 @@ fun AppsScreen(
             }
         }) { row ->
             when (row) {
-                AppListRow.RecentHeading -> GroupHeading(AppInventory.RECENT_HEADING)
-                AppListRow.OlderHeading -> GroupHeading(AppInventory.OLDER_HEADING)
+                AppListRow.RecentHeading -> visibleHeading(AppInventory.RECENT_HEADING, 1)?.let { GroupHeading(it) }
+                AppListRow.OlderHeading -> visibleHeading(AppInventory.OLDER_HEADING, 1)?.let { GroupHeading(it) }
                 is AppListRow.Entry -> AppRow(
                     app = row.app,
                     highlighted = row.app.packageName == focusedPackage,
@@ -159,6 +159,7 @@ fun AppsScreen(
                 highlighted = app.packageName == focusedPackage,
                 indicatorHits = IndicatorCheck.hitsFor(app.packageName, indicators),
             )
+        }
         }
     }
 }
@@ -174,8 +175,19 @@ private fun MissingApp(packageName: String) {
 
 fun appSummaryLine(app: AppSight): String {
     val installer = app.installerPackage?.takeIf { it.isNotBlank() } ?: "Sin instalador conocido"
-    return "${app.label} · $installer · ${AppInventory.permissionLine(app)}"
+    return "${app.label} · $installer · ${compactPermissions(app)}"
 }
+
+fun compactPermissions(app: AppSight): String {
+    val groups = AppInventory.permissionGroups(app)
+    if (groups.isEmpty()) return "sin permisos sensibles"
+    return groups.joinToString(", ")
+}
+
+fun discreetNotes(indicator: String, tracker: String): String =
+    listOf(AppInventory.VISIBILITY_NOTE, indicator, tracker, KnownTrackers.UNREAD_NOTE)
+        .distinct()
+        .joinToString(" ")
 
 @Composable
 private fun AppRow(
@@ -192,11 +204,11 @@ private fun AppRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            Text(app.label, style = MaterialTheme.typography.titleMedium)
             Text(
-                text = appSummaryLine(app),
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                text = appSummaryLine(app).substringAfter(" · "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (open) {
                 Text(app.packageName, style = MaterialTheme.typography.bodySmall)
