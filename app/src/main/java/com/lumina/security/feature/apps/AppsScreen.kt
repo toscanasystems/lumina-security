@@ -136,6 +136,7 @@ fun AppsScreen(
                     app = row.app,
                     highlighted = row.app.packageName == focusedPackage,
                     indicatorHits = IndicatorCheck.hitsFor(row.app.packageName, indicators),
+                trackerHits = TrackerCheck.hitsFor(row.app.packageName, trackers),
                 )
             }
         }
@@ -144,6 +145,7 @@ fun AppsScreen(
                 app = app,
                 highlighted = app.packageName == focusedPackage,
                 indicatorHits = IndicatorCheck.hitsFor(app.packageName, indicators),
+                trackerHits = TrackerCheck.hitsFor(app.packageName, trackers),
             )
         }
         }
@@ -229,6 +231,7 @@ private fun AppRow(
     app: AppSight,
     highlighted: Boolean,
     indicatorHits: List<com.lumina.security.core.indicators.IndicatorHit> = emptyList(),
+    trackerHits: List<com.lumina.security.core.indicators.TrackerHit> = emptyList(),
 ) {
     var open by remember(app.packageName, highlighted) { mutableStateOf(highlighted) }
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -257,6 +260,12 @@ private fun AppRow(
                     Text(hit.family)
                     Text(hit.source, style = MaterialTheme.typography.bodySmall)
                     Text(KnownIndicators.MATCH_NOTE)
+                }
+                trackerHits.forEach { hit ->
+                    Text(hit.sdkName)
+                    Text(hit.category, style = MaterialTheme.typography.bodySmall)
+                    Text(hit.source, style = MaterialTheme.typography.bodySmall)
+                    Text(KnownTrackers.MATCH_NOTE)
                 }
                 if (highlighted) {
                     Text(
@@ -305,12 +314,8 @@ private fun indicatorNote(assessment: IndicatorAssessment): String = when (asses
 
 private fun trackerNote(assessment: TrackerAssessment): String = when (assessment) {
     TrackerAssessment.NoneLoaded -> KnownTrackers.EMPTY_NOTE
-    TrackerAssessment.Unread -> KnownTrackers.UNREAD_NOTE
-    is TrackerAssessment.Checked -> if (assessment.hits.isEmpty()) {
-        "No se encontró ningún SDK de la lista cargada."
-    } else {
-        "Hay un SDK de la lista cargada. Esto no confirma una infección."
-    }
+    is TrackerAssessment.Checked ->
+        if (assessment.hits.isEmpty()) KnownTrackers.NONE_NOTE else KnownTrackers.MATCH_NOTE
 }
 
 private fun tagLine(app: AppSight): String {

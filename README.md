@@ -56,7 +56,7 @@ Los umbrales de versión y de antigüedad del parche son una heurística local, 
 - No confirma infecciones.
 - No identifica herramientas de vigilancia, incluido Pegasus.
 - No lee mensajes, cámara, micrófono, contactos ni ubicación.
-- No enumera el teléfono entero. La pantalla Aplicaciones lista los paquetes que `<queries>` deja ver, con instalador, fechas y permisos concedidos por grupo. No lee su contenido, no puntúa y esos nombres no entran al historial. Lúmina ve las aplicaciones con icono de inicio. Una aplicación oculta no aparece aquí. La comparación contra indicadores conocidos usa la lista versionada en `docs/INDICADORES.md`, copiada de los `package_names.txt` de MVT y de Amnesty International. No se descarga al ejecutar. Una coincidencia no suma puntos y no entra al historial. No se leen los APK, así que no se marcan SDKs de rastreo.
+- No enumera el teléfono entero. La pantalla Aplicaciones lista los paquetes que `<queries>` deja ver, con instalador, fechas y permisos concedidos por grupo. No lee su contenido, no puntúa y esos nombres no entran al historial. Lúmina ve las aplicaciones con icono de inicio. Una aplicación oculta no aparece aquí. La comparación contra indicadores conocidos usa la lista versionada en `docs/INDICADORES.md`, copiada de los `package_names.txt` de MVT y de Amnesty International. No se descarga al ejecutar. Una coincidencia no suma puntos y no entra al historial. No se leen los APK. El nombre de paquete visible también se contrasta con SDKs de rastreo conocidos, copiados de Exodus Privacy y citados en `docs/INDICADORES.md`. Un SDK que solo esté dentro del archivo no se ve. Esa coincidencia no suma puntos y no entra al historial.
 - No integra Drozer, Frida ni Nmap, y no envía archivos a VirusTotal ni a ningún otro servicio. MobSF no corre dentro de la app. La pantalla Aplicaciones es el listado; no sustituye a esas herramientas.
 - No pide permisos sensibles. El único permiso es `ACCESS_NETWORK_STATE`, de tipo normal y concedido al instalar: sirve para ver el transporte VPN y no muestra el tráfico.
 - No incluye telemetría, publicidad ni rastreadores.
@@ -84,7 +84,7 @@ Un solo módulo Gradle `:app`, paquete `com.lumina.security`. Los paquetes marca
 | --- | --- |
 | `core/model` | `Finding`, `DeviceSnapshot`, severidad, confianza y exposición |
 | `core/rules` | Las doce comprobaciones, Kotlin puro |
-| `core/indicators` | Indicadores citados de MVT y Amnesty. Los SDKs siguen sin lista. No puntúan |
+| `core/indicators` | Indicadores citados de MVT y Amnesty, y firmas de SDKs citadas de Exodus Privacy. No puntúan |
 | `core/apps` | Lista informativa de paquetes visibles. No puntúa |
 | `core/report` | Informe en texto y Markdown del análisis, y el JSON forense |
 | `core/security` | Umbrales, límites del producto y puntuación |
