@@ -53,7 +53,7 @@ Acerca de permite borrar el historial. Antes de hacerlo muestra cuántos anális
 
 El informe se arma desde el análisis abierto o desde un registro del historial. Si el registro tiene el valor leído, el informe lo usa. Si es un registro anterior y no lo tiene, esa línea dice: «Análisis guardado sin evidencia. Vuelve a analizar para incluir el valor leído.» No se rellena con un valor supuesto. Los nombres de paquete siguen solo en la pantalla del análisis abierto.
 
-El archivo lleva la fecha en UTC, la versión de la app, la puntuación visible, la suma interna y el máximo teórico. Después van los dos bloques, «Quién puede verte» y «Salud del dispositivo», con las doce entradas. Las que no pidieron atención figuran como «Sin hallazgo». Cada entrada trae identificador, título, severidad, confianza, evidencia, explicación y corrección.
+El informe en texto, Markdown y PDF repite, para cada hallazgo, el mismo valor leído y la misma acción que la pantalla. Si hay una pantalla de ajustes del sistema para ese hallazgo, un botón la abre. Lúmina no cambia el ajuste. El archivo lleva la fecha en UTC, la versión de la app, la puntuación visible, la suma interna y el máximo teórico. Después van los dos bloques, «Quién puede verte» y «Salud del dispositivo», con las doce entradas. Las que no pidieron atención figuran como «Sin hallazgo». Cada entrada trae identificador, título, severidad, confianza, evidencia, explicación y corrección.
 
 Los nombres de paquete van solo en la evidencia del hallazgo que los produjo. El informe no lleva rutas del almacenamiento, ni identificadores del teléfono, ni de la persona. El propio texto dice que Lúmina no confirma infecciones ni detecta Pegasus, y que no sustituye una revisión profesional.
 

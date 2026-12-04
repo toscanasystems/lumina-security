@@ -32,17 +32,17 @@ class FindingsCopyTest {
     @Test
     fun levelTwoOmitsCheckIds() {
         val levelTwo = reading.levelTwoText()
-        assertTrue(reading.attention.isNotEmpty())
-        findings.filter { it.needsAttention() }.forEach { finding ->
+        assertEquals(findings.size, reading.cards.size)
+        findings.forEach { finding ->
             assertFalse(levelTwo.contains(finding.id))
         }
         assertFalse(levelTwo.contains("exposición", ignoreCase = true))
         assertFalse(levelTwo.contains("Identificador"))
-        reading.attention.forEach { card ->
-            val lines = card.visibleText().lines()
-            assertEquals(3, lines.size)
-            assertTrue(lines[1].endsWith(".") || lines[1].endsWith("!") || lines[1].endsWith("?"))
-            assertTrue(lines[2].endsWith(".") || lines[2].endsWith("!") || lines[2].endsWith("?"))
+        assertFalse(levelTwo.contains("Lectura local, sin ruta"))
+        reading.cards.forEach { card ->
+            assertTrue(card.found.endsWith("."))
+            assertTrue(card.why.endsWith("."))
+            assertTrue(card.action.endsWith("."))
         }
     }
 

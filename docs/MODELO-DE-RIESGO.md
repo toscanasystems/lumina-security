@@ -81,7 +81,7 @@ Para cada hallazgo, con división entera:
 puntos = impacto × peso de exposición × porcentaje de confianza / 100
 ```
 
-La suma interna es la suma de esos puntos. Cada fila del desglose muestra los suyos. La pantalla principal muestra el hecho y la puntuación. La suma interna y el máximo teórico están en Detalle del análisis.
+La suma interna es la suma de esos puntos. Cada fila del desglose muestra los suyos. La pantalla principal muestra el hecho, la puntuación y una frase de qué depende. Cada hallazgo muestra el valor leído y un estado en palabras: «Pide atención», «Conviene revisar», «Sin problema» o «No se pudo leer». La suma interna, el máximo teórico y la fórmula están en Detalle del análisis.
 
 El máximo teórico es la suma, sobre las reglas declaradas, del techo de cada una. Ese techo sale de `worstSeverity` y `maxExposure` en la propia regla, con confianza alta. No hay una segunda lista.
 

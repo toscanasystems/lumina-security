@@ -2,7 +2,6 @@ package com.lumina.security.feature.findings
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,10 +30,9 @@ import com.lumina.security.core.history.SeverityShift
 import com.lumina.security.core.history.StoredFinding
 import com.lumina.security.core.model.CheckId
 import com.lumina.security.core.model.Finding
-import com.lumina.security.core.model.Severity
 import com.lumina.security.core.model.displayName
-import com.lumina.security.core.model.needsAttention
 import com.lumina.security.core.report.ReportFormat
+import com.lumina.security.core.report.SettingsTargets
 import com.lumina.security.core.report.ScanReport
 import com.lumina.security.core.security.RiskScore
 import com.lumina.security.data.local.ReportShare
@@ -65,7 +63,6 @@ fun FindingsScreen(
     var showAnalysis by remember(historyRecovery) {
         mutableStateOf(historyRecovery != HistoryRecovery.None)
     }
-    val quiet = findings.filter { !it.needsAttention() }.sortedBy { it.title }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(24.dp),
@@ -90,12 +87,14 @@ fun FindingsScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
+                Text(
+                    text = reading.scoreSentence,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
             }
         }
-        if (reading.attention.isEmpty()) {
-            item { Text(FindingsCopy.EMPTY_ATTENTION, style = MaterialTheme.typography.bodyLarge) }
-        }
-        items(reading.attention, key = { it.id }) { card ->
+        items(reading.cards, key = { it.id }) { card ->
             AttentionCardView(card = card, onOpen = { onOpenFinding(card.id) })
         }
         item {
@@ -119,35 +118,35 @@ fun FindingsScreen(
                     analyzedAtEpochMillis = analyzedAtEpochMillis,
                 )
             }
-            items(quiet, key = { "quiet-${it.id}" }) { finding ->
-                QuietRow(finding = finding, onOpen = { onOpenFinding(finding.id) })
-            }
         }
     }
 }
 
 @Composable
 private fun AttentionCardView(card: AttentionCard, onOpen: () -> Unit) {
+    val context = LocalContext.current
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(card.status, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(card.title, style = MaterialTheme.typography.titleMedium)
+            Text(card.found, style = MaterialTheme.typography.bodyLarge)
             Text(card.why, style = MaterialTheme.typography.bodyLarge)
             Text(card.action, style = MaterialTheme.typography.bodyLarge)
+            val target = SettingsTargets.forId(card.id)
+            if (target != null) {
+                Button(onClick = {
+                    val intent = Intent(target.intentAction).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    try {
+                        context.startActivity(intent)
+                    } catch (_: ActivityNotFoundException) {
+                        // La frase de qué hacer sigue en la tarjeta si el sistema no abre esa pantalla.
+                    }
+                }) {
+                    Text(target.label)
+                }
+            }
             TextButton(onClick = onOpen) { Text(FindingsCopy.DETAIL_BUTTON) }
         }
-    }
-}
-
-@Composable
-private fun QuietRow(finding: Finding, onOpen: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onOpen),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(finding.title, style = MaterialTheme.typography.bodyLarge)
-        Text(finding.severity.displayName(), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

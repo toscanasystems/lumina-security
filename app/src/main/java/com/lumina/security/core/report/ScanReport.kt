@@ -160,6 +160,7 @@ object ScanReportText {
         appendLine("Severidad: ${finding.severity.displayName()}")
         appendLine("Confianza: ${finding.confidence.displayName()}")
         appendLine("Evidencia: ${finding.evidence}")
+        appendSpeech(finding, markdown = false)
         appendLine("Explicación: ${finding.explanation}")
         appendLine("Corrección: ${finding.remediation}")
         appendLine()
@@ -200,9 +201,18 @@ object ScanReportMarkdown {
             appendLine("- Severidad: ${finding.severity.displayName()}")
             appendLine("- Confianza: ${finding.confidence.displayName()}")
             appendLine("- Evidencia: ${finding.evidence}")
+            appendSpeech(finding, markdown = true)
             appendLine("- Explicación: ${finding.explanation}")
             appendLine("- Corrección: ${finding.remediation}")
             appendLine()
         }
     }
+}
+
+private fun StringBuilder.appendSpeech(finding: Finding, markdown: Boolean) {
+    val speech = FindingSpeechBuilder.of(finding)
+    val mark = if (markdown) "- " else ""
+    appendLine("${mark}Qué se leyó: ${speech.found}")
+    appendLine("${mark}Por qué importa: ${speech.why}")
+    appendLine("${mark}Qué hacer: ${speech.action}")
 }
