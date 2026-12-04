@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lúmina — Auditoría local de seguridad</title>
-  <meta name="description" content="Lúmina muestra qué aplicaciones pueden ver lo que llega al teléfono y cuáles pueden controlarlo, y revisa la configuración de seguridad. Once comprobaciones, una sola puntuación, en el propio dispositivo.">
+  <meta name="description" content="Lúmina muestra qué aplicaciones pueden ver lo que llega al teléfono y cuáles pueden controlarlo, y revisa la configuración de seguridad. Doce comprobaciones, una sola puntuación y un informe por aplicación, en el propio dispositivo.">
   <link rel="canonical" href="https://luminagt.app/">
   <meta property="og:title" content="Lúmina — Auditoría local de seguridad">
   <meta property="og:description" content="Detecta riesgos. Protege tu privacidad. Recupera el control. Muestra qué aplicaciones pueden ver lo que llega al teléfono y cuáles pueden controlarlo, y revisa la configuración de seguridad. El análisis ocurre en el dispositivo.">
@@ -13,7 +13,7 @@
   <meta property="og:locale" content="es_GT">
   <meta name="theme-color" content="#1A6B6B">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true">
@@ -43,9 +43,10 @@
       <span class="brand-name">Lúmina</span>
     </a>
     <nav aria-label="Secciones">
-      <a href="#quien-puede-verte">Quién puede verte</a>
-      <a href="#que-no-hace">Qué no hace</a>
-      <a href="#precio">Contribución</a>
+      <a href="#funciones">Funciones</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#preguntas">Preguntas</a>
       <a href="#descarga">Descarga</a>
     </nav>
   </header>
@@ -56,6 +57,7 @@
         <p class="eyebrow">Auditoría local</p>
         <h1 id="titulo">Lúmina</h1>
         <p class="slogan">Detecta riesgos. Protege tu privacidad. Recupera el control.</p>
+        <p class="tags"><span class="tag">Local</span><span class="tag">Sin telemetría</span><span class="tag">Código abierto</span><span class="tag">Android</span></p>
         <p class="price-line" id="precio">
           <span class="price-amount">US$ 1.00</span>
           <span class="price-term">al año</span>
@@ -87,58 +89,144 @@
   </div>
 
   <main>
-    <section id="que-hace" aria-labelledby="que-hace-titulo">
-      <h2 id="que-hace-titulo">Qué hace</h2>
-      <p>Lúmina te muestra qué aplicaciones pueden ver lo que llega a tu teléfono y cuáles pueden controlarlo. Además revisa la configuración de seguridad del dispositivo.</p>
-      <p>Son doce comprobaciones y una sola puntuación. Cada hallazgo dice el valor leído. Si el sistema tiene la pantalla de ese ajuste, Lúmina la abre. No cambia el ajuste sola. El historial queda cifrado en el teléfono.</p>
-      <p>La primera revisión es para Android. El mismo modelo —local y explicable— es el que sigue para los demás sistemas.</p>
-      <p>Es código abierto. No sustituye una revisión profesional del dispositivo.</p>
+    <section id="que-es" aria-labelledby="que-es-titulo">
+      <h2 id="que-es-titulo">Qué es Lúmina</h2>
+      <p>Lúmina es una auditoría local de seguridad para Android. Muestra qué aplicaciones pueden ver lo que llega a tu teléfono y cuáles pueden controlarlo, y revisa la configuración de seguridad del dispositivo.</p>
+      <p>Son doce comprobaciones y una sola puntuación. Además puedes analizar una aplicación: Lúmina lee su manifiesto y los nombres de sus clases y te da un informe por niveles. Todo ocurre en el teléfono.</p>
+      <p>Es código abierto, con licencia Apache-2.0. No es un antivirus y no sustituye una revisión profesional del dispositivo.</p>
     </section>
 
-    <section id="quien-puede-verte" aria-labelledby="quien-puede-verte-titulo">
-      <h2 id="quien-puede-verte-titulo">Quién puede verte</h2>
-      <p>Lúmina nombra las aplicaciones con acceso a las notificaciones y las que administran el teléfono.</p>
-      <p>Hay una lista aparte de las aplicaciones que el sistema deja ver: instalador, fecha y permisos concedidos. No suma puntos y no entra al historial. Siguen siendo doce comprobaciones.</p>
-      <p>Una comparación contra indicadores conocidos va aparte de la puntuación. La lista está en la aplicación, copiada de los indicadores públicos de MVT y de Amnesty International, y no se descarga. Una coincidencia no confirma una infección.</p>
-      <p>El nombre de paquete que el sistema deja ver también se contrasta con SDKs de rastreo conocidos. Esa lista está en la aplicación, copiada de las firmas públicas de Exodus Privacy, y no se descarga. No se abre el APK, así que un SDK que solo esté dentro del archivo no se ve. Una coincidencia no confirma una infección.</p>
-      <h3>VPN con certificado de usuario</h3>
-      <p>Solo si hay una VPN activa y un certificado de usuario a la vez. Esa combinación puede interceptar tráfico si el certificado es de quien opera la VPN. No confirma una infección.</p>
-      <h3>Lectura de notificaciones</h3>
-      <p>Una app con este acceso puede leer mensajes y códigos de verificación.</p>
-      <h3>Administradores del dispositivo</h3>
-      <p>Un administrador puede bloquear o borrar el teléfono.</p>
+    <section id="funciones" aria-labelledby="funciones-titulo">
+      <h2 id="funciones-titulo">Funciones</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Quién puede verte</h3>
+          <p>Nombra las aplicaciones con acceso a las notificaciones, las que administran el teléfono y la combinación de una VPN activa con un certificado de usuario.</p>
+        </article>
+        <article class="card">
+          <h3>Salud del dispositivo</h3>
+          <p>Nueve comprobaciones: versión de Android, parche, bloqueo de pantalla, opciones de desarrollador, depuración ADB, VPN, certificados de usuario, accesibilidad y depuración inalámbrica.</p>
+        </article>
+        <article class="card">
+          <h3>Una puntuación que se explica</h3>
+          <p>El porcentaje es el peor estado conjunto de las doce comprobaciones. Cada hallazgo dice el valor leído, por qué importa, qué hacer y qué limitaciones tiene.</p>
+        </article>
+        <article class="card">
+          <h3>Aplicaciones visibles</h3>
+          <p>Lista las aplicaciones que el sistema deja ver, con instalador, fechas y permisos concedidos por grupo. Las compara con los indicadores públicos de MVT y de Amnesty International. No suma puntos.</p>
+        </article>
+        <article class="card">
+          <h3>Análisis de una aplicación</h3>
+          <p>Lee el manifiesto: permisos pedidos, servicios, receptores y proveedores exportados sin permiso, depurable, copias de seguridad, tráfico sin cifrar, versión de destino y certificado del firmante. Cada hallazgo sale como Alto, Medio, Bajo o Informativo.</p>
+        </article>
+        <article class="card">
+          <h3>SDKs de rastreo</h3>
+          <p>Busca entre las clases de una aplicación las firmas de 214 SDKs de rastreo, copiadas de Exodus Privacy. Solo lo hace cuando lo pides. Una coincidencia no confirma un uso indebido.</p>
+        </article>
+        <article class="card">
+          <h3>Un APK que tú eliges</h3>
+          <p>Elige un archivo APK con el selector del sistema y recibe el mismo informe. No hace falta un permiso nuevo. La copia temporal se borra al terminar.</p>
+        </article>
+        <article class="card">
+          <h3>Informes</h3>
+          <p>El análisis sale en texto, Markdown o PDF. Cada aplicación sale en HTML o JSON. También hay un JSON para el análisis forense de MVT. Solo salen si tú los compartes.</p>
+        </article>
+        <article class="card">
+          <h3>Historial cifrado</h3>
+          <p>Guarda los últimos treinta análisis cifrados con AES-GCM, con la clave en Android Keystore. No guarda nombres de paquete.</p>
+        </article>
+      </div>
     </section>
 
-    <section id="salud-del-dispositivo" aria-labelledby="salud-titulo">
-      <h2 id="salud-titulo">Salud del dispositivo</h2>
-      <p>Estas nueve comprobaciones describen la configuración de seguridad del dispositivo.</p>
-      <ol class="checks">
-        <li>Versión de Android</li>
-        <li>Parche de seguridad</li>
-        <li>Bloqueo de pantalla</li>
-        <li>Opciones de desarrollador</li>
-        <li>Depuración ADB</li>
-        <li>VPN activa</li>
-        <li>Certificados de usuario</li>
-        <li>Servicios de accesibilidad</li>
-        <li>Desarrollador con depuración inalámbrica</li>
+    <section id="como-funciona" aria-labelledby="como-titulo">
+      <h2 id="como-titulo">Cómo funciona</h2>
+      <ol class="steps">
+        <li><strong>Instala.</strong> Descarga el APK e instálalo en tu teléfono Android.</li>
+        <li><strong>Analiza.</strong> Pulsa Analizar. Lúmina lee los doce ajustes en el teléfono, sin enviarlos a ningún sitio.</li>
+        <li><strong>Revisa.</strong> Cada hallazgo dice el valor leído y por qué importa. Si el sistema tiene la pantalla de ese ajuste, Lúmina la abre. No cambia nada sola.</li>
+        <li><strong>Profundiza o exporta.</strong> Abre Aplicaciones para analizar una de ellas o un APK que elijas, o exporta un informe.</li>
       </ol>
     </section>
 
     <section id="que-no-hace" aria-labelledby="que-no-hace-titulo">
       <h2 id="que-no-hace-titulo">Qué no hace</h2>
       <p>Lúmina no lanza acusaciones que no puede probar.</p>
-      <p>No es un antivirus y no afirma que el teléfono esté limpio.</p>
+      <p>No es un antivirus, no detecta malware y no afirma que el teléfono esté limpio. Que un análisis no encuentre nada no significa que la aplicación sea segura.</p>
+      <p>No ejecuta las aplicaciones, no mira su tráfico y no tiene análisis dinámico. Tampoco ofrece una API ni pruebas de API.</p>
       <p>No lee el contenido de tus mensajes, contactos, cámara, micrófono ni ubicación.</p>
-      <p>Todo el análisis ocurre en el dispositivo.</p>
+      <p>Hoy solo existe la revisión de Android. iOS y HarmonyOS no existen todavía.</p>
     </section>
 
+    <section id="instalar" aria-labelledby="instalar-titulo">
+      <h2 id="instalar-titulo">Instalar y verificar</h2>
+      <ol class="steps">
+        <li>Descarga <code>lumina.apk</code> con el botón de Android.</li>
+        <li>Ábrelo. Android te pedirá permitir instalar desde el navegador o el gestor de archivos que usaste. Solo hace falta para este archivo.</li>
+        <li>Si ya tienes Lúmina, instálalo encima: lleva la misma firma y conserva el historial.</li>
+        <li>Para verificarlo, compara el SHA-256 del archivo con el de la página de la release en GitHub. También puedes ejecutar <code>apksigner verify --print-certs lumina.apk</code>: el firmante es <code>CN=Lumina, O=Toscana Systems, C=GT</code> y el SHA-256 del certificado es <code>53d5a3914bb18f600c9b8ca067e6610564e6ee836880b27cae2e0d2b214aeec3</code>.</li>
+      </ol>
+    </section>
+
+    <section id="ventajas" aria-labelledby="ventajas-titulo">
+      <h2 id="ventajas-titulo">Por qué Lúmina</h2>
+      <div class="cards cards-compact">
+        <article class="card">
+          <h3>Local</h3>
+          <p>El análisis no sale del dispositivo. No hay servidores que reciban resultados.</p>
+        </article>
+        <article class="card">
+          <h3>Explicable</h3>
+          <p>Cada hallazgo muestra el dato leído y sus límites. Nada de puntuaciones sin explicación.</p>
+        </article>
+        <article class="card">
+          <h3>Abierta</h3>
+          <p>El código es público con licencia Apache-2.0. Puedes revisar qué lee y qué no.</p>
+        </article>
+        <article class="card">
+          <h3>Sin rastreadores</h3>
+          <p>No incluye telemetría, publicidad ni analítica. El único permiso es <code>ACCESS_NETWORK_STATE</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="preguntas" aria-labelledby="preguntas-titulo">
+      <h2 id="preguntas-titulo">Preguntas frecuentes</h2>
+      <details>
+        <summary>¿Es un antivirus?</summary>
+        <p>No. Revisa la configuración y la exposición del teléfono, y lee el manifiesto de una aplicación cuando lo pides. No detecta malware ni confirma infecciones.</p>
+      </details>
+      <details>
+        <summary>¿Envía mis datos a algún sitio?</summary>
+        <p>No. El análisis, el historial y los informes se quedan en el teléfono. Un informe solo sale si tú lo compartes con el diálogo del sistema.</p>
+      </details>
+      <details>
+        <summary>¿Qué permisos pide?</summary>
+        <p>Uno: <code>ACCESS_NETWORK_STATE</code>, para ver si la red activa usa una VPN. No muestra el tráfico. Para elegir un APK usa el selector de archivos del sistema, que no pide permiso.</p>
+      </details>
+      <details>
+        <summary>¿Qué lee de una aplicación cuando la analizo?</summary>
+        <p>Su manifiesto, el certificado del firmante y los nombres de las clases que define en sus archivos DEX. No la ejecuta, no lee sus datos y no mira su tráfico. Solo hace esto cuando tú lo pides.</p>
+      </details>
+      <details>
+        <summary>¿Que una aplicación tenga un SDK de rastreo es una acusación?</summary>
+        <p>No. Solo dice que el código de ese SDK está dentro de la aplicación, según la lista pública de Exodus Privacy. Tú decides si esa categoría te parece aceptable.</p>
+      </details>
+      <details>
+        <summary>¿Cuánto cuesta?</summary>
+        <p>Es una contribución de US$ 1.00 al año, con cobro anual en Recurrente. Recurrente procesa la tarjeta; Lúmina no recibe el pago.</p>
+      </details>
+      <details>
+        <summary>¿Y iOS o HarmonyOS?</summary>
+        <p>Todavía no existen. La tienda de cada sistema aparece como pendiente hasta que haya una revisión real.</p>
+      </details>
+    </section>
     <section id="privacidad" aria-labelledby="privacidad-titulo">
       <h2 id="privacidad-titulo">Privacidad</h2>
       <p>Todo el análisis ocurre en el dispositivo. Lúmina no tiene servidores para recibir resultados, no incluye telemetría y no incluye rastreadores.</p>
       <p>La vigilancia lee quién está suscrito a las notificaciones y quién administra el dispositivo. No lee el texto de esas notificaciones.</p>
       <p>En la revisión de Android, el único permiso es <code>ACCESS_NETWORK_STATE</code>. Sirve para ver si la red activa usa una VPN. No muestra el tráfico.</p>
       <p>Lúmina exporta un informe compatible con el análisis forense de MVT de Amnesty International. Sirve para un análisis externo. No confirma ni descarta una infección.</p>
+      <p>Cuando analizas una aplicación o un APK, Lúmina lee su manifiesto y los nombres de sus clases en el propio teléfono. Un APK elegido se copia a una carpeta privada de Lúmina y se borra al terminar.</p>
     </section>
 
     <section id="descarga" aria-labelledby="descarga-titulo">

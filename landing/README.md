@@ -2,7 +2,7 @@
 
 El orden completo de publicación, incluida la release del APK, está en [docs/PUBLICACION.md](../docs/PUBLICACION.md).
 
-Sitio estático de una sola página. No tiene dependencias ni paso de compilación. Los archivos son `index.html`, `styles.css`, `script.js` y `logo.svg`. La marca es la lámpara en verde azulado `#1A6B6B`. La comparación contra indicadores de MVT y contra firmas de Exodus Privacy se menciona en la página y no se descarga al abrirla.
+Sitio estático de una sola página. No tiene dependencias ni paso de compilación. Los archivos son `index.html`, `styles.css`, `script.js` y `logo.svg`. La marca es la lámpara en verde azulado `#1A6B6B`. La comparación contra indicadores de MVT y contra firmas de Exodus Privacy se menciona en la página y no se descarga al abrirla. La página sigue la estructura de una guía de producto: qué es, funciones, cómo funciona, qué no hace, instalar y verificar, por qué, preguntas frecuentes (con `details`), privacidad y descarga. Solo describe funciones que la aplicación ya trae.
 
 La URL canónica es [https://luminagt.app/](https://luminagt.app/). El HTML ya lleva `<link rel="canonical" href="https://luminagt.app/">`. Esta página solo usa enlaces `https://`. El espacio de nombres de SVG no es un enlace.
 

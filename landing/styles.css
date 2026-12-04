@@ -19,7 +19,7 @@
   --teal-dark: var(--colorMarca);
   --pending-bg: #f3f4f6;
   --pending-ink: var(--textoSecundario);
-  --measure: 46rem;
+  --measure: 62rem;
   color-scheme: light;
 }
 
@@ -439,5 +439,124 @@ footer {
 
   .checks li:last-child {
     grid-column: 1 / -1;
+  }
+}
+
+/* Estructura tipo guía de producto */
+main section > p,
+main section > ol,
+details p {
+  max-width: 46rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.7rem 0 0;
+}
+
+.tag {
+  border: 1px solid var(--teal);
+  border-radius: 999px;
+  padding: 0.1rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--teal-dark);
+  background: var(--superficieVariante);
+}
+
+.cards {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: 1fr;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  padding: 0.9rem 1rem 1rem;
+  background: var(--paper);
+}
+
+.card h3 {
+  margin: 0 0 0.3rem;
+  color: var(--teal-dark);
+}
+
+.card p {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+  counter-reset: step;
+}
+
+.steps li {
+  display: block;
+  position: relative;
+  padding-left: 2.8rem;
+  min-height: 2rem;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+details {
+  border-top: 1px solid var(--line);
+  padding: 0.7rem 0;
+}
+
+details:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--teal-dark);
+}
+
+details p {
+  margin: 0.5rem 0 0;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 720px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 960px) {
+  .cards {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .cards-compact {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
   }
 }
