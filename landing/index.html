@@ -13,7 +13,7 @@
   <meta property="og:locale" content="es_GT">
   <meta name="theme-color" content="#1A6B6B">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true">
@@ -135,6 +135,18 @@
           <h3>Historial cifrado</h3>
           <p>Guarda los últimos treinta análisis cifrados con AES-GCM, con la clave en Android Keystore. No guarda nombres de paquete.</p>
         </article>
+        <article class="card">
+          <h3>Stalkerware</h3>
+          <p>Compara los nombres de paquete, y el certificado al analizar una aplicación, con la lista pública de Echap (CC BY 4.0). Una coincidencia no confirma nada. El stalkerware suele ocultar su icono y Lúmina solo ve las aplicaciones con icono de inicio.</p>
+        </article>
+        <article class="card">
+          <h3>Actividad reciente</h3>
+          <p>Con el acceso de uso que concedes tú, muestra el tiempo en primer plano y los datos de cada aplicación en los últimos 7 días. Es observación de lo que Android ya guarda: no ejecuta ni intercepta nada.</p>
+        </article>
+        <article class="card">
+          <h3>Revisión de una API propia</h3>
+          <p>Una herramienta aparte, en el repositorio, revisa de forma pasiva TLS, cabeceras, CORS y acceso sin credenciales de un servicio tuyo. No es parte de la app.</p>
+        </article>
       </div>
     </section>
 
@@ -152,7 +164,7 @@
       <h2 id="que-no-hace-titulo">Qué no hace</h2>
       <p>Lúmina no lanza acusaciones que no puede probar.</p>
       <p>No es un antivirus, no detecta malware y no afirma que el teléfono esté limpio. Que un análisis no encuentre nada no significa que la aplicación sea segura.</p>
-      <p>No ejecuta las aplicaciones, no mira su tráfico y no tiene análisis dinámico. Tampoco ofrece una API ni pruebas de API.</p>
+      <p>No ejecuta las aplicaciones ni mira su tráfico. La actividad reciente solo muestra estadísticas que Android ya guarda, así que no es análisis dinámico. Tampoco ofrece una API.</p>
       <p>No lee el contenido de tus mensajes, contactos, cámara, micrófono ni ubicación.</p>
       <p>Hoy solo existe la revisión de Android. iOS y HarmonyOS no existen todavía.</p>
     </section>
@@ -184,7 +196,7 @@
         </article>
         <article class="card">
           <h3>Sin rastreadores</h3>
-          <p>No incluye telemetría, publicidad ni analítica. El único permiso es <code>ACCESS_NETWORK_STATE</code>.</p>
+          <p>No incluye telemetría, publicidad ni analítica. Pide <code>ACCESS_NETWORK_STATE</code> y, solo si tú lo concedes, el acceso de uso.</p>
         </article>
       </div>
     </section>
@@ -201,7 +213,7 @@
       </details>
       <details>
         <summary>¿Qué permisos pide?</summary>
-        <p>Uno: <code>ACCESS_NETWORK_STATE</code>, para ver si la red activa usa una VPN. No muestra el tráfico. Para elegir un APK usa el selector de archivos del sistema, que no pide permiso.</p>
+        <p>Dos. <code>ACCESS_NETWORK_STATE</code>, para ver si la red activa usa una VPN; no muestra el tráfico. Y el acceso de uso (<code>PACKAGE_USAGE_STATS</code>), opcional: lo activas tú en Ajustes y solo sirve para la pantalla Actividad reciente. Para elegir un APK usa el selector de archivos del sistema, que no pide permiso.</p>
       </details>
       <details>
         <summary>¿Qué lee de una aplicación cuando la analizo?</summary>
@@ -210,6 +222,14 @@
       <details>
         <summary>¿Que una aplicación tenga un SDK de rastreo es una acusación?</summary>
         <p>No. Solo dice que el código de ese SDK está dentro de la aplicación, según la lista pública de Exodus Privacy. Tú decides si esa categoría te parece aceptable.</p>
+      </details>
+      <details>
+        <summary>¿Es lo mismo que un análisis dinámico?</summary>
+        <p>No. La actividad reciente lee estadísticas que Android ya guarda: tiempo en primer plano y datos por aplicación. Lúmina no ejecuta las aplicaciones, no intercepta nada y no ve a qué dominios se conectan.</p>
+      </details>
+      <details>
+        <summary>¿Detecta stalkerware?</summary>
+        <p>Compara contra una lista pública y citada. Si hay coincidencia, te lo dice sin afirmar que lo sea; si no la hay, no significa que no exista, porque el stalkerware suele ocultar su icono.</p>
       </details>
       <details>
         <summary>¿Cuánto cuesta?</summary>
@@ -224,7 +244,7 @@
       <h2 id="privacidad-titulo">Privacidad</h2>
       <p>Todo el análisis ocurre en el dispositivo. Lúmina no tiene servidores para recibir resultados, no incluye telemetría y no incluye rastreadores.</p>
       <p>La vigilancia lee quién está suscrito a las notificaciones y quién administra el dispositivo. No lee el texto de esas notificaciones.</p>
-      <p>En la revisión de Android, el único permiso es <code>ACCESS_NETWORK_STATE</code>. Sirve para ver si la red activa usa una VPN. No muestra el tráfico.</p>
+      <p>En la revisión de Android, <code>ACCESS_NETWORK_STATE</code> sirve para ver si la red activa usa una VPN y no muestra el tráfico. El acceso de uso es opcional, lo concedes tú y se puede quitar en Ajustes cuando quieras.</p>
       <p>Lúmina exporta un informe compatible con el análisis forense de MVT de Amnesty International. Sirve para un análisis externo. No confirma ni descarta una infección.</p>
       <p>Cuando analizas una aplicación o un APK, Lúmina lee su manifiesto y los nombres de sus clases en el propio teléfono. Un APK elegido se copia a una carpeta privada de Lúmina y se borra al terminar.</p>
     </section>
