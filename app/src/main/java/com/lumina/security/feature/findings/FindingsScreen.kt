@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.lumina.security.core.apps.AppInventory
 import com.lumina.security.core.history.ScanComparison
 import com.lumina.security.core.history.label
 import android.content.ActivityNotFoundException
@@ -61,6 +62,7 @@ fun FindingsScreen(
     onKeepUnreadableHistory: () -> Unit,
     onStartNewHistory: () -> Unit,
     onOpenFinding: (String) -> Unit,
+    onOpenApp: (String) -> Unit,
     appVersion: String,
     analyzedAtEpochMillis: Long?,
     modifier: Modifier = Modifier,
@@ -133,6 +135,7 @@ fun FindingsScreen(
                         finding = finding,
                         points = score.pointsFor(finding.id),
                         onClick = { onOpenFinding(finding.id) },
+                        onOpenApp = onOpenApp,
                     )
                 }
             }
@@ -329,6 +332,7 @@ private fun FindingRow(
     finding: Finding,
     points: Int,
     onClick: () -> Unit,
+    onOpenApp: (String) -> Unit,
 ) {
     Card(
         modifier = Modifier
@@ -358,6 +362,13 @@ private fun FindingRow(
                 text = finding.evidence,
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (finding.id == CheckId.NOTIFICATION_LISTENERS || finding.id == CheckId.DEVICE_ADMINS) {
+                AppInventory.packagesInEvidence(finding.evidence).forEach { packageName ->
+                    TextButton(onClick = { onOpenApp(packageName) }) {
+                        Text("Ver $packageName")
+                    }
+                }
+            }
         }
     }
 }

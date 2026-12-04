@@ -22,6 +22,7 @@ fun DashboardScreen(
     hasFindings: Boolean,
     onAnalyze: () -> Unit,
     onOpenFindings: () -> Unit,
+    onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,6 +59,9 @@ fun DashboardScreen(
             TextButton(onClick = onOpenFindings) {
                 Text("Ver último análisis")
             }
+        }
+        TextButton(onClick = onOpenApps) {
+            Text("Aplicaciones")
         }
         TextButton(onClick = onOpenSettings) {
             Text("Acerca de esta revisión")

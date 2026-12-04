@@ -1,5 +1,8 @@
 package com.lumina.security.feature.scan
 
+import com.lumina.security.core.apps.AppInventory
+import com.lumina.security.core.apps.AppListFilter
+import com.lumina.security.core.apps.AppSight
 import com.lumina.security.core.history.ScanComparison
 import com.lumina.security.core.history.ScanRecord
 import com.lumina.security.core.model.Finding
@@ -12,6 +15,7 @@ enum class LuminaDestination {
     Findings,
     Detail,
     Settings,
+    Apps,
 }
 
 enum class ScanPhase {
@@ -43,4 +47,11 @@ data class ScanUiState(
     val errorMessage: String? = null,
     val appVersion: String = "",
     val analyzedAtEpochMillis: Long? = null,
+    val apps: List<AppSight> = emptyList(),
+    val appsLoaded: Boolean = false,
+    val appsNote: String? = null,
+    val appFilter: AppListFilter = AppInventory.defaultFilter,
+    val recentInstallsOnly: Boolean = false,
+    val focusedPackage: String? = null,
+    val appsReturn: LuminaDestination = LuminaDestination.Dashboard,
 )

@@ -8,6 +8,9 @@ import com.lumina.security.core.history.ScanRecord
 import com.lumina.security.core.security.ProductLimits
 import com.lumina.security.core.security.RiskScoreCalculator
 import com.lumina.security.domain.HistoryAccessException
+import com.lumina.security.core.apps.AppInventory
+import com.lumina.security.core.apps.AppListFilter
+import com.lumina.security.domain.LaunchableAppsSource
 import com.lumina.security.domain.ScanDeviceUseCase
 import com.lumina.security.domain.summary
 import com.lumina.security.domain.ScanHistoryStore
@@ -26,6 +29,7 @@ class ScanViewModel(
     private val scanDevice: ScanDeviceUseCase,
     private val history: ScanHistoryStore,
     private val appVersion: String,
+    private val launchableApps: LaunchableAppsSource = LaunchableAppsSource { emptyList() },
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ScanUiState(appVersion = appVersion))
@@ -226,6 +230,49 @@ class ScanViewModel(
         }
     }
 
+    fun openApps(packageName: String? = null) {
+        _uiState.update { state ->
+            val back = if (state.destination == LuminaDestination.Apps) state.appsReturn else state.destination
+            state.copy(
+                destination = LuminaDestination.Apps,
+                focusedPackage = packageName,
+                appsReturn = back,
+                appsLoaded = false,
+                appsNote = null,
+            )
+        }
+        viewModelScope.launch {
+            val read = runCatching { withContext(Dispatchers.IO) { launchableApps.read() } }
+            _uiState.update { state ->
+                if (state.destination != LuminaDestination.Apps) return@update state
+                read.fold(
+                    onSuccess = { apps ->
+                        state.copy(
+                            apps = AppInventory.ordered(apps),
+                            appsLoaded = true,
+                            appsNote = null,
+                        )
+                    },
+                    onFailure = {
+                        state.copy(
+                            apps = emptyList(),
+                            appsLoaded = true,
+                            appsNote = "No se pudo leer la lista. No se afirma que no haya aplicaciones.",
+                        )
+                    },
+                )
+            }
+        }
+    }
+
+    fun setAppFilter(filter: AppListFilter) {
+        _uiState.update { it.copy(appFilter = filter) }
+    }
+
+    fun setRecentInstallsOnly(enabled: Boolean) {
+        _uiState.update { it.copy(recentInstallsOnly = enabled) }
+    }
+
     fun openFindings() {
         if (_uiState.value.findings.isEmpty()) return
         _uiState.update { it.copy(destination = LuminaDestination.Findings, selectedId = null) }
@@ -241,6 +288,10 @@ class ScanViewModel(
                 LuminaDestination.Detail -> state.copy(
                     destination = LuminaDestination.Findings,
                     selectedId = null,
+                )
+                LuminaDestination.Apps -> state.copy(
+                    destination = state.appsReturn,
+                    focusedPackage = null,
                 )
                 LuminaDestination.Findings,
                 LuminaDestination.Settings,

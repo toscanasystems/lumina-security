@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lumina.security.data.local.AesGcmHistoryCipher
 import com.lumina.security.data.local.AndroidDeviceSnapshotSource
+import com.lumina.security.data.local.AndroidLaunchableAppsSource
 import com.lumina.security.data.local.AndroidHistoryKey
 import com.lumina.security.data.local.FileScanHistoryStore
 import com.lumina.security.data.local.UnavailableHistoryCipher
@@ -42,6 +43,7 @@ class MainActivity : ComponentActivity() {
                         scanDevice = scanDevice,
                         history = history,
                         appVersion = BuildConfig.VERSION_NAME,
+                        launchableApps = AndroidLaunchableAppsSource(applicationContext),
                     )
                 }
                 LuminaHost(viewModel)

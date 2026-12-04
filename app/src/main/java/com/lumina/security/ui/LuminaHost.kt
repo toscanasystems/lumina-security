@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lumina.security.feature.apps.AppsScreen
 import com.lumina.security.feature.dashboard.DashboardScreen
 import com.lumina.security.feature.findings.FindingDetailScreen
 import com.lumina.security.feature.findings.FindingsScreen
@@ -58,6 +59,7 @@ fun LuminaHost(viewModel: ScanViewModel) {
                     hasFindings = state.findings.isNotEmpty(),
                     onAnalyze = viewModel::analyze,
                     onOpenFindings = viewModel::openFindings,
+                    onOpenApps = { viewModel.openApps() },
                     onOpenSettings = viewModel::openSettings,
                 )
                 LuminaDestination.Scan -> ScanScreen(
@@ -74,12 +76,23 @@ fun LuminaHost(viewModel: ScanViewModel) {
                     onKeepUnreadableHistory = viewModel::keepUnreadableHistory,
                     onStartNewHistory = viewModel::startNewHistory,
                     onOpenFinding = viewModel::openFinding,
+                    onOpenApp = viewModel::openApps,
                     appVersion = state.appVersion,
                     analyzedAtEpochMillis = state.analyzedAtEpochMillis,
                 )
                 LuminaDestination.Detail -> FindingDetailScreen(
                     finding = state.findings.firstOrNull { it.id == state.selectedId },
                     score = state.score,
+                )
+                LuminaDestination.Apps -> AppsScreen(
+                    apps = state.apps,
+                    loaded = state.appsLoaded,
+                    note = state.appsNote,
+                    filter = state.appFilter,
+                    recentOnly = state.recentInstallsOnly,
+                    focusedPackage = state.focusedPackage,
+                    onFilter = viewModel::setAppFilter,
+                    onRecent = viewModel::setRecentInstallsOnly,
                 )
                 LuminaDestination.Settings -> SettingsScreen(
                     historyStock = state.historyStock,
@@ -101,4 +114,5 @@ private fun titleFor(destination: LuminaDestination): String = when (destination
     LuminaDestination.Findings -> "Hallazgos"
     LuminaDestination.Detail -> "Hallazgo"
     LuminaDestination.Settings -> "Acerca de"
+    LuminaDestination.Apps -> "Aplicaciones"
 }

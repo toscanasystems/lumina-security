@@ -1,0 +1,228 @@
+package com.lumina.security.feature.apps
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.lumina.security.core.apps.AppInventory
+import com.lumina.security.core.apps.AppListFilter
+import com.lumina.security.core.apps.AppListRow
+import com.lumina.security.core.apps.AppSight
+import com.lumina.security.core.apps.AppTag
+import java.text.DateFormat
+import java.util.Date
+
+@Composable
+fun AppsScreen(
+    apps: List<AppSight>,
+    loaded: Boolean,
+    note: String?,
+    filter: AppListFilter,
+    recentOnly: Boolean,
+    focusedPackage: String?,
+    onFilter: (AppListFilter) -> Unit,
+    onRecent: (Boolean) -> Unit,
+    nowMillis: Long = System.currentTimeMillis(),
+    modifier: Modifier = Modifier,
+) {
+    val matched = AppInventory.apply(apps, filter)
+    val recent = AppInventory.installedSince(matched, nowMillis)
+    val rows = AppInventory.rows(matched, nowMillis, recentOnly)
+    val self = if (filter == AppListFilter.ALL) AppInventory.self(apps) else emptyList()
+    val listState = rememberLazyListState()
+    val focusInRows = rows.indexOfFirst { it is AppListRow.Entry && it.app.packageName == focusedPackage }
+    val focusInSelf = self.indexOfFirst { it.packageName == focusedPackage }
+    val scrollTo = when {
+        focusInRows >= 0 -> focusInRows + 2
+        focusInSelf >= 0 -> rows.size + focusInSelf + 2
+        else -> -1
+    }
+    LaunchedEffect(focusedPackage, filter, rows.size) {
+        if (scrollTo >= 0) listState.animateScrollToItem(scrollTo)
+    }
+    LazyColumn(
+        state = listState,
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Text(
+                text = AppInventory.VISIBILITY_NOTE,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        item {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AppInventory.filterOrder.forEach { item ->
+                    val title = "${item.label()} ${AppInventory.count(apps, item)}"
+                    if (item == filter) {
+                        Button(onClick = { onFilter(item) }) { Text(title) }
+                    } else {
+                        TextButton(onClick = { onFilter(item) }) { Text(title) }
+                    }
+                }
+                if (recentOnly) {
+                    Button(onClick = { onRecent(false) }) {
+                        Text("Últimos 30 días ${recent.size}")
+                    }
+                } else {
+                    TextButton(onClick = { onRecent(true) }) {
+                        Text("Últimos 30 días ${recent.size}")
+                    }
+                }
+            }
+        }
+        if (!loaded) {
+            item { Text("Leyendo las aplicaciones que el sistema deja ver.") }
+        }
+        if (note != null) {
+            item { Text(note) }
+        }
+        if (loaded && focusedPackage != null && apps.none { it.packageName == focusedPackage }) {
+            item {
+                MissingApp(packageName = focusedPackage)
+            }
+        }
+        if (loaded && note == null && rows.isEmpty() && self.isEmpty()) {
+            item { Text("Ninguna aplicación de esta lista entra en el filtro.") }
+        }
+        items(rows, key = { row ->
+            when (row) {
+                AppListRow.RecentHeading -> "recent-heading"
+                AppListRow.OlderHeading -> "older-heading"
+                is AppListRow.Entry -> row.app.packageName
+            }
+        }) { row ->
+            when (row) {
+                AppListRow.RecentHeading -> GroupHeading(AppInventory.RECENT_HEADING)
+                AppListRow.OlderHeading -> GroupHeading(AppInventory.OLDER_HEADING)
+                is AppListRow.Entry -> AppRow(
+                    app = row.app,
+                    highlighted = row.app.packageName == focusedPackage,
+                )
+            }
+        }
+        items(self, key = { "self-${it.packageName}" }) { app ->
+            AppRow(app = app, highlighted = app.packageName == focusedPackage)
+        }
+    }
+}
+
+@Composable
+private fun MissingApp(packageName: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Esta aplicación no está entre las lanzables que el sistema deja ver.")
+        Text(packageName, style = MaterialTheme.typography.bodySmall)
+        SettingsButton(packageName)
+    }
+}
+
+@Composable
+private fun AppRow(app: AppSight, highlighted: Boolean) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(app.label, style = MaterialTheme.typography.titleMedium)
+            Text(app.packageName, style = MaterialTheme.typography.bodySmall)
+            Text(tagLine(app))
+            if (!app.installerPackage.isNullOrBlank()) {
+                Text(
+                    app.installerPackage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text("Instalada: ${formatEpoch(app.firstInstallTime)}")
+            Text("Actualizada: ${formatEpoch(app.lastUpdateTime)}")
+            PermissionGroups(app)
+            if (highlighted) {
+                    Text(
+                        "Desde Quién puede verte",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            SettingsButton(app.packageName)
+        }
+    }
+}
+
+@Composable
+private fun GroupHeading(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+    )
+}
+
+@Composable
+private fun PermissionGroups(app: AppSight) {
+    val groups = AppInventory.permissionGroups(app)
+    if (groups.isEmpty()) {
+        Text("Permisos concedidos: ninguno")
+        return
+    }
+    groups.forEach { group ->
+        Text("Permiso: $group")
+    }
+}
+
+@Composable
+private fun SettingsButton(packageName: String) {
+    val context = LocalContext.current
+    TextButton(onClick = {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            .setData(Uri.parse("package:$packageName"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            // La fila sigue en pantalla si el sistema no abre el detalle.
+        }
+    }) {
+        Text("Abrir ajustes")
+    }
+}
+
+private fun tagLine(app: AppSight): String {
+    if (AppTag.SELF in app.tags) return AppTag.SELF.label()
+    return listOf(AppTag.SYSTEM, AppTag.STORE, AppTag.USER)
+        .filter { it in app.tags }
+        .joinToString(", ") { it.label() }
+}
+
+private fun formatEpoch(epochMillis: Long): String {
+    if (epochMillis <= 0L) return "Fecha no disponible"
+    return DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(epochMillis))
+}
