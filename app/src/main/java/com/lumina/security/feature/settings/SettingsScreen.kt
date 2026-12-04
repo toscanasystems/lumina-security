@@ -25,6 +25,7 @@ import com.lumina.security.core.security.ScorePolicy
 import com.lumina.security.core.security.SecurityPolicy
 import com.lumina.security.data.local.ReportShare
 import com.lumina.security.domain.HistoryStock
+import com.lumina.security.domain.archiveLine
 import com.lumina.security.domain.confirmText
 
 @Composable
@@ -61,7 +62,7 @@ fun SettingsScreen(
         item {
             Section(
                 title = "Qué hace",
-                body = "Lúmina revisa once ajustes del propio teléfono. Quién puede verte: aplicaciones suscritas a las notificaciones y administradores activos del dispositivo. Salud del dispositivo: versión de Android, parche de seguridad, bloqueo de pantalla, opciones de desarrollador, depuración ADB, VPN activa, certificados de usuario, servicios de accesibilidad y la combinación de opciones de desarrollador con depuración inalámbrica.",
+                body = "Lúmina revisa doce ajustes del propio teléfono. Quién puede verte: aplicaciones suscritas a las notificaciones, administradores activos del dispositivo, y la combinación de VPN activa con certificado de usuario. Salud del dispositivo: versión de Android, parche de seguridad, bloqueo de pantalla, opciones de desarrollador, depuración ADB, VPN activa, certificados de usuario, servicios de accesibilidad y la combinación de opciones de desarrollador con depuración inalámbrica. La comparación contra indicadores conocidos no es una de esas comprobaciones y no suma puntos.",
             )
         }
         item {
@@ -80,7 +81,7 @@ fun SettingsScreen(
         item {
             Section(
                 title = "Cómo leer un hallazgo",
-                body = "Cada resultado trae severidad, confianza, exposición, evidencia, explicación, corrección y limitaciones. ${ProductLimits.SCORE_NOTE} La suma interna queda en el desglose. Los pesos se revisaron el ${SecurityPolicy.REVIEWED_ON}.",
+                body = "La pantalla del análisis muestra el hecho y la puntuación. El método y los números internos están en Detalle del análisis. Cada resultado trae severidad, confianza, exposición, evidencia, explicación, corrección y limitaciones. ${ProductLimits.SCORE_NOTE} La suma interna queda en el desglose. Los pesos se revisaron el ${SecurityPolicy.REVIEWED_ON}.",
             )
         }
         item {
@@ -99,6 +100,7 @@ fun SettingsScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Historial", style = MaterialTheme.typography.titleMedium)
+                    Text(historyStock.archiveLine(), style = MaterialTheme.typography.bodyLarge)
                     if (historyStock.offersErase) {
                         Text(historyStock.confirmText(), style = MaterialTheme.typography.bodyLarge)
                         TextButton(onClick = onRequestHistoryErase) {

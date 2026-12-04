@@ -21,6 +21,7 @@ interface ScanHistoryStore {
 data class HistoryStock(
     val analysisCount: Int?,
     val names: List<String>,
+    val archivedBytes: Long = 0,
 ) {
     val offersErase: Boolean get() = names.isNotEmpty()
 }
@@ -53,6 +54,22 @@ fun HistoryStock.confirmText(): String {
     } else {
         listOfNotNull(analyses, archives).joinToString(" ").ifBlank { files }
     }
+}
+
+fun HistoryStock.archiveLine(): String {
+    val count = names.count { ".unread-" in it }
+    return when (count) {
+        0 -> "Archivados: ninguno."
+        1 -> "Archivados: 1, ${approximateSize(archivedBytes)}."
+        else -> "Archivados: $count, ${approximateSize(archivedBytes)}."
+    }
+}
+
+fun approximateSize(bytes: Long): String = when {
+    bytes <= 0L -> "0 KB"
+    bytes < 1024L -> "menos de 1 KB"
+    bytes < 1024L * 1024L -> "unos ${(bytes + 512) / 1024} KB"
+    else -> "unos ${(bytes + 524288) / 1048576} MB"
 }
 
 fun HistoryEraseResult.summary(): String {

@@ -18,6 +18,7 @@ import com.lumina.security.core.model.Severity
 import com.lumina.security.core.security.RiskScoreCalculator
 import com.lumina.security.domain.HistoryAccessException
 import com.lumina.security.domain.HistoryFailure
+import com.lumina.security.domain.archiveLine
 import com.lumina.security.domain.confirmText
 import com.lumina.security.domain.summary
 import org.junit.Assert.assertArrayEquals
@@ -386,6 +387,8 @@ class FileScanHistoryStoreTest {
             val stock = store.historyStock()
             assertTrue(stock.offersErase)
             assertEquals(2, stock.analysisCount)
+            assertEquals(archived.length(), stock.archivedBytes)
+            assertTrue(stock.archiveLine().contains("Archivados: 1"))
             assertTrue(stock.confirmText().contains("2 análisis"))
             val result = store.eraseHistory()
             assertTrue(result.fullyDeleted)

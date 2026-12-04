@@ -68,7 +68,12 @@ class FileScanHistoryStore(
                 null
             }
         }
-        HistoryStock(analysisCount = count, names = targets.map { it.name })
+        val archives = targets.filter { ".unread-" in it.name }
+        HistoryStock(
+            analysisCount = count,
+            names = targets.map { it.name },
+            archivedBytes = archives.sumOf { it.length() },
+        )
     }
 
     override fun eraseHistory(): HistoryEraseResult = synchronized(lock) {
