@@ -1,0 +1,26 @@
+name: Landing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "landing/**"
+      - "wrangler.jsonc"
+      - ".github/workflows/landing.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Código
+        uses: actions/checkout@v4
+
+      - name: Publicar Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy landing --project-name=luminagt --branch=main --commit-hash=${{ github.sha }} --commit-dirty=false

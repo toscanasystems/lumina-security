@@ -52,13 +52,20 @@ Una release en borrador no alimenta `releases/latest`.
 
 ## 5. Cloudflare Pages
 
-En [https://dash.cloudflare.com](https://dash.cloudflare.com), el titular:
+El proyecto se llama `luminagt` y sirve [https://luminagt.pages.dev/](https://luminagt.pages.dev/). Es de subida directa. Cloudflare no deja cambiarle el origen a GitHub: la API responde que no se puede actualizar `source` en un proyecto Direct Upload. Por eso un push a `main` no publica solo.
 
-1. Conecta Cloudflare Pages con `toscanasystems/lumina-security`.
-2. Rama de producción: `main`.
-3. Directorio de compilación: `landing`.
-4. Comando de compilación: ninguno.
-5. En Custom domains, añade `luminagt.app`.
-6. Comprueba que el certificado HTTPS se emite y que [https://luminagt.app/](https://luminagt.app/) abre la landing.
+La rama de producción es `main`. El sitio está en `landing/`. No hay comando de compilación. `wrangler.jsonc` apunta la salida a esa carpeta.
 
-El registro y el pago del dominio `.app` también los hace el titular. Los dominios `.app` exigen HTTPS. Cloudflare emite el certificado. La landing no usa enlaces `http://`.
+Desde `C:\lumina`, con Wrangler ya autenticado:
+
+```bash
+npx wrangler pages deploy landing --project-name=luminagt --branch=main --commit-hash=$(git rev-parse HEAD) --commit-dirty=false
+```
+
+No crea otro proyecto. `.wrangler/` no se sube.
+
+El flujo `.github/workflows/landing.yml` hace el mismo despliegue cuando cambia `landing/`. Usa los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. Esos valores no van en el repositorio. Sin ellos, el flujo no puede publicar.
+
+`luminagt.app` y `www.luminagt.app` ya están añadidos al proyecto y siguen pendientes: Pages dice que falta el CNAME. La sesión actual puede leer la zona y no puede crear registros DNS ni reglas de redirección. El canónico del HTML es [https://luminagt.app/](https://luminagt.app/). HTTPS lo termina Cloudflare cuando el dominio resuelva.
+
+Para comprobar un despliegue: [https://luminagt.pages.dev/](https://luminagt.pages.dev/) responde 200, el símbolo es la lámpara, el color de tema es `#1A6B6B` y el pie dice «Desarrollado por Toscana Systems, S.A.». El botón de Android sigue en `https://github.com/toscanasystems/lumina-security/releases/latest/download/lumina.apk`.
