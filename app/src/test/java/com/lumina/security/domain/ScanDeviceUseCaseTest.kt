@@ -27,6 +27,7 @@ class ScanDeviceUseCaseTest {
                 CheckId.ADB_DEBUGGING,
                 CheckId.VPN,
                 CheckId.USER_CERTIFICATES,
+                CheckId.VPN_WITH_USER_CERTIFICATE,
                 CheckId.ACCESSIBILITY_SERVICES,
                 CheckId.DEVELOPER_WIRELESS_DEBUG,
             ),
@@ -37,7 +38,7 @@ class ScanDeviceUseCaseTest {
     @Test
     fun everyFindingHasTheRequiredFieldsAndDoesNotClaimInfection() {
         val findings = ScanDeviceUseCase(CountingSource(testSnapshot(sdkInt = 23))).execute()
-        assertEquals(11, findings.size)
+        assertEquals(12, findings.size)
         findings.forEach { finding ->
             assertTrue(finding.id.isNotBlank())
             assertTrue(finding.title.isNotBlank())

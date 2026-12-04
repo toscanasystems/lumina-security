@@ -12,4 +12,5 @@ object CheckId {
     const val DEVELOPER_WIRELESS_DEBUG = "device.developer_wireless_debug"
     const val NOTIFICATION_LISTENERS = "privacy.notification_listeners"
     const val DEVICE_ADMINS = "privacy.device_admins"
+    const val VPN_WITH_USER_CERTIFICATE = "privacy.vpn_with_user_certificate"
 }

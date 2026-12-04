@@ -108,6 +108,7 @@ data class ScanReport(
             CheckId.ADB_DEBUGGING -> "Depuración ADB"
             CheckId.VPN -> "VPN activa"
             CheckId.USER_CERTIFICATES -> "Certificados de usuario"
+            CheckId.VPN_WITH_USER_CERTIFICATE -> "VPN con certificado de usuario"
             CheckId.ACCESSIBILITY_SERVICES -> "Servicios de accesibilidad"
             CheckId.DEVELOPER_WIRELESS_DEBUG -> "Desarrollador y depuración inalámbrica"
             else -> id

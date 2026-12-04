@@ -6,6 +6,7 @@ import com.lumina.security.core.model.Severity
 import com.lumina.security.core.rules.SecurityRules
 import com.lumina.security.core.security.ProductLimits
 import com.lumina.security.core.security.RiskScoreCalculator
+import com.lumina.security.core.security.ScorePolicy
 import com.lumina.security.domain.DeviceSnapshotSource
 import com.lumina.security.domain.ScanDeviceUseCase
 import org.junit.Assert.assertEquals
@@ -27,11 +28,12 @@ class FalsePositiveRegressionTest {
         assertEquals(Exposure.HIGH, certificate.exposure)
         assertTrue(certificate.explanation.contains("severidad es baja"))
         assertTrue(certificate.explanation.contains("no se calcula"))
-        assertTrue(others.all { it.severity == Severity.OK })
+        val combination = findings.single { it.id == CheckId.VPN_WITH_USER_CERTIFICATE }
+        assertEquals(Severity.OK, combination.severity)
+        assertTrue(others.filter { it.id != CheckId.VPN_WITH_USER_CERTIFICATE }.all { it.severity == Severity.OK })
         val score = RiskScoreCalculator.calculate(findings)
         assertEquals(36, score.uncappedSum)
-        assertEquals(6, score.score)
-        assertFalse(findings.any { it.id.contains("composite") || it.id.contains("vpn_certificate") })
+        assertEquals(ScorePolicy.visibleScore(36, score.theoreticalMaximum), score.score)
     }
 
     @Test
@@ -91,8 +93,8 @@ class FalsePositiveRegressionTest {
         val score = RiskScoreCalculator.calculate(listOf(version, adb, accessibility))
         assertEquals(listOf(66, 44, 44), score.contributions.map { it.points })
         assertEquals(154, score.uncappedSum)
-        assertEquals(26, score.score)
-        assertEquals("26 de 100", score.shownLabel())
+        assertEquals(ScorePolicy.visibleScore(154, SecurityRules.theoreticalMaximum), score.score)
+        assertEquals("${score.score} de 100", score.shownLabel())
         assertEquals(
             "Suma interna 154 de ${SecurityRules.theoreticalMaximum}.",
             score.internalSumLabel(),

@@ -21,7 +21,8 @@ class RuleScoreContractTest {
             .filter { !it.id.startsWith("privacy.") }
             .sumOf { it.ceiling().points() }
         assertTrue(SecurityRules.theoreticalMaximum > deviceHealth)
-        assertEquals(11, SecurityRules.defaults.map { it.id }.distinct().size)
+        assertEquals(12, SecurityRules.defaults.size)
+        assertEquals(SecurityRules.defaults.size, SecurityRules.defaults.map { it.id }.distinct().size)
     }
 
     @Test

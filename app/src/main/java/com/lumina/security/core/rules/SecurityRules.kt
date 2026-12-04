@@ -11,6 +11,7 @@ object SecurityRules {
         AdbDebuggingRule,
         VpnRule,
         UserCertificatesRule,
+        VpnWithUserCertificateRule,
         AccessibilityServicesRule,
         DeveloperWirelessDebugRule,
     )

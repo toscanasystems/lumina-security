@@ -10,7 +10,7 @@ object ProductLimits {
         "Lúmina no detecta malware ni spyware, no confirma infecciones y no identifica herramientas de vigilancia, incluido Pegasus."
 
     const val SCORE_NOTE =
-        "La puntuación es el porcentaje del peor estado de estas once comprobaciones. 100 significaría que todos los ajustes están así. No mide malware ni confirma una infección."
+        "La puntuación es el porcentaje del peor estado de estas doce comprobaciones. 100 significaría que todos los ajustes están así. No mide malware ni confirma una infección."
 
     const val VPN_ACTIVE_NETWORK_LIMIT =
         "La revisión de VPN solo mira la red activa. Una VPN que no sea esa red no aparece."

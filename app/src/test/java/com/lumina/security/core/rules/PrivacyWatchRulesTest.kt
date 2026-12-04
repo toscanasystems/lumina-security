@@ -74,7 +74,10 @@ class PrivacyWatchRulesTest {
             .sumOf { it.ceiling().points() }
         val maximum = SecurityRules.theoreticalMaximum
         assertEquals(
-            deviceHealth + NotificationListenersRule.ceiling().points() + DeviceAdminsRule.ceiling().points(),
+            deviceHealth +
+                NotificationListenersRule.ceiling().points() +
+                DeviceAdminsRule.ceiling().points() +
+                VpnWithUserCertificateRule.ceiling().points(),
             maximum,
         )
         assertTrue(maximum > deviceHealth)

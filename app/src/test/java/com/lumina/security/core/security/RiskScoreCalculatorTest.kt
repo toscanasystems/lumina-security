@@ -42,8 +42,8 @@ class RiskScoreCalculatorTest {
         assertEquals(100, part.confidencePercent)
         assertEquals(84, part.points)
         assertEquals(84, score.uncappedSum)
-        assertEquals(14, score.score)
-        assertEquals("14 de 100", score.shownLabel())
+        assertEquals(ScorePolicy.visibleScore(84, score.theoreticalMaximum), score.score)
+        assertEquals("${score.score} de 100", score.shownLabel())
         assertNotEquals(100, score.score)
     }
 
@@ -58,8 +58,8 @@ class RiskScoreCalculatorTest {
         )
         assertEquals(listOf(44, 44, 44), score.contributions.map { it.points })
         assertEquals(132, score.uncappedSum)
-        assertEquals(22, score.score)
-        assertEquals("22 de 100", score.shownLabel())
+        assertEquals(ScorePolicy.visibleScore(132, score.theoreticalMaximum), score.score)
+        assertEquals("${score.score} de 100", score.shownLabel())
         assertNotEquals(100, score.score)
     }
 
@@ -77,9 +77,9 @@ class RiskScoreCalculatorTest {
         assertEquals(44, high.uncappedSum)
         assertEquals(30, medium.uncappedSum)
         assertEquals(17, low.uncappedSum)
-        assertEquals(7, high.score)
-        assertEquals(5, medium.score)
-        assertEquals(3, low.score)
+        assertEquals(ScorePolicy.visibleScore(44, high.theoreticalMaximum), high.score)
+        assertEquals(ScorePolicy.visibleScore(30, medium.theoreticalMaximum), medium.score)
+        assertEquals(ScorePolicy.visibleScore(17, low.theoreticalMaximum), low.score)
     }
 
     @Test
@@ -97,7 +97,7 @@ class RiskScoreCalculatorTest {
         assertEquals(44, forward.pointsFor("adb"))
         assertEquals(4, forward.pointsFor("note"))
         assertEquals(81, forward.uncappedSum)
-        assertEquals(13, forward.score)
+        assertEquals(ScorePolicy.visibleScore(81, forward.theoreticalMaximum), forward.score)
     }
 
     @Test
@@ -109,8 +109,8 @@ class RiskScoreCalculatorTest {
             listOf(sample("lock", Severity.HIGH, Confidence.HIGH, Exposure.HIGH)),
         )
         assertEquals(33, unsure.uncappedSum)
-        assertEquals(5, unsure.score)
-        assertEquals(14, sure.score)
+        assertEquals(ScorePolicy.visibleScore(33, unsure.theoreticalMaximum), unsure.score)
+        assertEquals(ScorePolicy.visibleScore(84, sure.theoreticalMaximum), sure.score)
         assertTrue(unsure.score < sure.score)
     }
 

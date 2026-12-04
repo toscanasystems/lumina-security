@@ -272,7 +272,7 @@ class AppInventoryTest {
     @Test
     fun aFullAnalysisKeepsTheScaleAndLeavesPackageNamesOutOfHistory() {
         val findings = SecurityRules.defaults.map { it.evaluate(worstSnapshot()) }
-        assertEquals(11, findings.size)
+        assertEquals(SecurityRules.defaults.size, findings.size)
         val score = RiskScoreCalculator.calculate(findings)
         assertEquals(SecurityRules.theoreticalMaximum, score.theoreticalMaximum)
         val inventoryName = "com.ejemplo.usuario"
