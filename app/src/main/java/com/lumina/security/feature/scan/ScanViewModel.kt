@@ -10,7 +10,12 @@ import com.lumina.security.core.security.RiskScoreCalculator
 import com.lumina.security.domain.HistoryAccessException
 import com.lumina.security.core.apps.AppInventory
 import com.lumina.security.core.apps.AppListFilter
+import com.lumina.security.core.appscan.AppAnalysis
+import com.lumina.security.core.indicators.TrackerHit
+import com.lumina.security.core.report.AppAnalysisReport
+import com.lumina.security.core.report.AppReportFormat
 import com.lumina.security.core.report.ForensicReport
+import com.lumina.security.domain.AppAnalysisSource
 import com.lumina.security.domain.DeviceSnapshotSource
 import com.lumina.security.domain.LaunchableAppsSource
 import com.lumina.security.domain.ScanDeviceUseCase
@@ -36,6 +41,7 @@ class ScanViewModel(
         throw IllegalStateException("sin lectura")
     },
     private val clock: () -> Long = { System.currentTimeMillis() },
+    private val appAnalysis: AppAnalysisSource = AppAnalysisSource.Unavailable,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ScanUiState(appVersion = appVersion))
     val uiState: StateFlow<ScanUiState> = _uiState.asStateFlow()
@@ -317,6 +323,104 @@ class ScanViewModel(
         _uiState.update { it.copy(forensicExport = null) }
     }
 
+    fun analyzeApp(packageName: String) {
+        runAppAnalysis { appAnalysis.analyzeInstalled(packageName) }
+    }
+
+    fun analyzeApkFile(uri: String) {
+        runAppAnalysis { appAnalysis.analyzeFile(uri) }
+    }
+
+    private fun runAppAnalysis(block: () -> AppAnalysis) {
+        if (_uiState.value.appReportBusy) return
+        _uiState.update {
+            it.copy(
+                destination = LuminaDestination.AppReport,
+                appReport = null,
+                appReportBusy = true,
+                appReportNote = null,
+                appReportExport = null,
+            )
+        }
+        viewModelScope.launch {
+            val result = runCatching { withContext(Dispatchers.IO) { block() } }
+            _uiState.update { state ->
+                result.fold(
+                    onSuccess = { state.copy(appReport = it, appReportBusy = false, appReportNote = null) },
+                    onFailure = {
+                        state.copy(
+                            appReport = null,
+                            appReportBusy = false,
+                            appReportNote = "No se pudo analizar la aplicación. No se afirma nada sobre ella.",
+                        )
+                    },
+                )
+            }
+        }
+    }
+
+    fun exportAppReport(format: AppReportFormat) {
+        val analysis = _uiState.value.appReport ?: return
+        val input = AppAnalysisReport.Input(appVersion, clock(), analysis)
+        _uiState.update {
+            it.copy(
+                appReportExport = AppReportExport(
+                    fileName = AppAnalysisReport.fileName(input, format),
+                    mime = format.mime,
+                    body = AppAnalysisReport.render(input, format),
+                ),
+            )
+        }
+    }
+
+    fun consumeAppReportExport() {
+        _uiState.update { it.copy(appReportExport = null) }
+    }
+
+    fun scanSdks() {
+        val state = _uiState.value
+        if (state.sdkScan.running) return
+        val targets = AppInventory.apply(state.apps, AppListFilter.USER).map { it.packageName }
+        if (targets.isEmpty()) return
+        _uiState.update { it.copy(sdkScan = SdkScanState(running = true, total = targets.size)) }
+        viewModelScope.launch {
+            val hits = LinkedHashMap<String, List<TrackerHit>>()
+            var read = 0
+            targets.forEachIndexed { index, packageName ->
+                val probe = withContext(Dispatchers.IO) {
+                    runCatching { appAnalysis.probeSdks(packageName) }.getOrNull()
+                }
+                if (probe != null) {
+                    if (probe.apkRead) read += 1
+                    if (probe.hits.isNotEmpty()) hits[packageName] = probe.hits
+                }
+                _uiState.update {
+                    it.copy(
+                        sdkScan = SdkScanState(
+                            running = true,
+                            done = index + 1,
+                            total = targets.size,
+                            apkRead = read,
+                            hits = hits.toMap(),
+                        ),
+                    )
+                }
+            }
+            _uiState.update {
+                it.copy(
+                    sdkScan = SdkScanState(
+                        running = false,
+                        finished = true,
+                        done = targets.size,
+                        total = targets.size,
+                        apkRead = read,
+                        hits = hits.toMap(),
+                    ),
+                )
+            }
+        }
+    }
+
     fun openFindings() {
         if (_uiState.value.findings.isEmpty()) return
         _uiState.update { it.copy(destination = LuminaDestination.Findings, selectedId = null) }
@@ -336,6 +440,13 @@ class ScanViewModel(
                 LuminaDestination.Apps -> state.copy(
                     destination = state.appsReturn,
                     focusedPackage = null,
+                )
+                LuminaDestination.AppReport -> state.copy(
+                    destination = LuminaDestination.Apps,
+                    appReport = null,
+                    appReportBusy = false,
+                    appReportNote = null,
+                    appReportExport = null,
                 )
                 LuminaDestination.Findings,
                 LuminaDestination.Settings,

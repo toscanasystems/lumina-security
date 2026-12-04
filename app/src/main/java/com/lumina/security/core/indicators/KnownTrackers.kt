@@ -339,5 +339,5 @@ object KnownTrackers {
     const val EMPTY_NOTE = "No hay SDKs de rastreo cargados en esta versión."
     const val NONE_NOTE = "No se encontró ninguna coincidencia contra la lista cargada."
     const val MATCH_NOTE = "Coincide con la lista de SDKs cargada."
-    const val UNREAD_NOTE = "No se lee el APK de las aplicaciones. Un SDK que solo esté dentro del archivo no se ve."
+    const val UNREAD_NOTE = "El APK solo se lee cuando lo pides: con «Buscar SDKs» o «Analizar». Mientras tanto solo se compara el nombre del paquete."
 }

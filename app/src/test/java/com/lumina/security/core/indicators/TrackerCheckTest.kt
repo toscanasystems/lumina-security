@@ -82,7 +82,7 @@ class TrackerCheckTest {
             KnownTrackers.NONE_NOTE,
         )
         assertEquals(
-            "No se lee el APK de las aplicaciones. Un SDK que solo esté dentro del archivo no se ve.",
+            "El APK solo se lee cuando lo pides: con «Buscar SDKs» o «Analizar». Mientras tanto solo se compara el nombre del paquete.",
             KnownTrackers.UNREAD_NOTE,
         )
     }
@@ -158,4 +158,28 @@ class TrackerCheckTest {
             file.parentFile?.deleteRecursively()
         }
     }
-}
+
+    @Test
+    fun definedClassesMatchBySignaturePrefixAndNothingElse() {
+        val hits = TrackerCheck.hitsInClasses(
+            "com.ejemplo.app",
+            listOf(
+                "com.ejemplo.sdk.rastreo.Clase\$Interna",
+                "com.ejemplo.sdk.rastreo.otro.Otra",
+                "com.ejemplo.sdk.rastreoextra.Otra",
+                "com.ejemplo.app.Main",
+            ),
+            listOf(sourced),
+        )
+        assertEquals(listOf("Ejemplo Analytics"), hits.map { it.sdkName })
+        assertEquals("com.ejemplo.app", hits.single().packageName)
+        assertEquals(sourced.source, hits.single().source)
+    }
+
+    @Test
+    fun classesFindNothingWithoutAUsableList() {
+        val classes = listOf("com.ejemplo.sdk.rastreo.Clase")
+        assertTrue(TrackerCheck.hitsInClasses("a.b.c", classes, emptyList()).isEmpty())
+        assertTrue(TrackerCheck.hitsInClasses("a.b.c", classes, listOf(sourced.copy(source = ""))).isEmpty())
+        assertTrue(TrackerCheck.hitsInClasses("a.b.c", emptyList(), listOf(sourced)).isEmpty())
+    }}

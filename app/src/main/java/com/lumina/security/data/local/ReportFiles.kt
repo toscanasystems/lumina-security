@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
+import com.lumina.security.core.report.AppAnalysisReport
 import com.lumina.security.core.report.ReportFormat
 import com.lumina.security.core.report.ScanReport
 import com.lumina.security.core.report.ScanReportMarkdown
@@ -100,6 +101,28 @@ object ReportShare {
             clipData = ClipData.newUri(context.contentResolver, "informe", uri)
         }
         val chooser = Intent.createChooser(send, "Compartir informe")
+        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(chooser)
+    }
+
+    fun shareAppAnalysis(context: Context, fileName: String, mime: String, body: String) {
+        require(fileName.startsWith(AppAnalysisReport.FILE_PREFIX))
+        require(fileName.endsWith(".html") || fileName.endsWith(".json"))
+        require(!fileName.contains('/') && !fileName.contains('\\'))
+        val dir = File(context.cacheDir, "reports")
+        dir.mkdirs()
+        dir.listFiles()?.filter { it.name.startsWith(AppAnalysisReport.FILE_PREFIX) }?.forEach { file -> file.delete() }
+        val target = File(dir, fileName)
+        target.writeBytes(body.encodeToByteArray())
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.report", target)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = mime
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_SUBJECT, "Lúmina — Informe de una aplicación")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            clipData = ClipData.newUri(context.contentResolver, "informe de aplicación", uri)
+        }
+        val chooser = Intent.createChooser(send, "Compartir informe de la aplicación")
         chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(chooser)
     }

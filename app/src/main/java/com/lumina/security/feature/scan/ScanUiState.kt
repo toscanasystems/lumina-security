@@ -3,7 +3,9 @@ package com.lumina.security.feature.scan
 import com.lumina.security.core.apps.AppInventory
 import com.lumina.security.core.apps.AppListFilter
 import com.lumina.security.core.apps.AppSight
+import com.lumina.security.core.appscan.AppAnalysis
 import com.lumina.security.core.history.ScanComparison
+import com.lumina.security.core.indicators.TrackerHit
 import com.lumina.security.core.history.ScanRecord
 import com.lumina.security.core.model.Finding
 import com.lumina.security.core.security.RiskScore
@@ -16,6 +18,7 @@ enum class LuminaDestination {
     Detail,
     Settings,
     Apps,
+    AppReport,
 }
 
 enum class ScanPhase {
@@ -57,9 +60,30 @@ data class ScanUiState(
     val forensicExport: ForensicExport? = null,
     val forensicBusy: Boolean = false,
     val forensicNote: String? = null,
+    val appReport: AppAnalysis? = null,
+    val appReportBusy: Boolean = false,
+    val appReportNote: String? = null,
+    val appReportExport: AppReportExport? = null,
+    val sdkScan: SdkScanState = SdkScanState(),
 )
 
 data class ForensicExport(
     val fileName: String,
     val body: String,
+)
+
+data class AppReportExport(
+    val fileName: String,
+    val mime: String,
+    val body: String,
+)
+
+/** Búsqueda de SDKs en las aplicaciones de usuario. No entra al historial ni a la puntuación. */
+data class SdkScanState(
+    val running: Boolean = false,
+    val finished: Boolean = false,
+    val done: Int = 0,
+    val total: Int = 0,
+    val apkRead: Int = 0,
+    val hits: Map<String, List<TrackerHit>> = emptyMap(),
 )

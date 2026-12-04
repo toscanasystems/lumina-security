@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lumina.security.data.local.AesGcmHistoryCipher
+import com.lumina.security.data.local.AndroidAppAnalysisSource
 import com.lumina.security.data.local.AndroidDeviceSnapshotSource
 import com.lumina.security.data.local.AndroidLaunchableAppsSource
 import com.lumina.security.data.local.AndroidHistoryKey
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
                         appVersion = BuildConfig.VERSION_NAME,
                         launchableApps = AndroidLaunchableAppsSource(applicationContext),
                         deviceSnapshot = snapshotSource,
+                        appAnalysis = AndroidAppAnalysisSource(applicationContext),
                     )
                 }
                 LuminaHost(viewModel)

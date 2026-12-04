@@ -70,7 +70,7 @@ La lista vive en `KnownTrackers.entries`. No se descarga al abrir la aplicación
 
 Si la firma venía partida por `|`, cada alternativa es una entrada. Si terminaba en punto, ese punto marca prefijo en Exodus y no forma parte del nombre guardado. No entró una firma que empieza por punto, trae comodín, tiene menos de tres segmentos, mide menos de 12 caracteres o no tiene categoría o fecha. La coincidencia es el nombre completo, o un nombre que empiece por la firma seguida de un punto. No hay `contains`.
 
-Lúmina no abre el APK. Solo compara el nombre de paquete que el sistema ya deja ver. Un SDK que solo esté dentro del archivo no se ve. Una coincidencia no suma puntos y no entra al historial cifrado. No dice que la aplicación esté limpia.
+Sin que lo pidas, Lúmina solo compara el nombre de paquete que el sistema ya deja ver. Cuando lo pides («Buscar SDKs» o «Analizar»), también compara con las clases que el APK define en sus archivos `classes*.dex`: una clase coincide si su nombre es la firma o empieza por ella más un punto. Un SDK ofuscado o cargado en tiempo de ejecución puede no verse. Una coincidencia no suma puntos y no entra al historial cifrado. No dice que la aplicación esté limpia.
 
 Son 316 firmas, de 214 SDKs. Una sola fuente: Exodus Privacy, `https://reports.exodus-privacy.eu.org/api/trackers`.
 

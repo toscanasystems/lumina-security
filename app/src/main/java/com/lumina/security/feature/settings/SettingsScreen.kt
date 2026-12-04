@@ -72,7 +72,7 @@ fun SettingsScreen(
             Section(
                 title = "Qué no hace",
                 body = ProductLimits.NOT_A_MALWARE_SCAN +
-                    " No lee mensajes, cámara, micrófono, contactos ni ubicación. La pantalla Aplicaciones lista los paquetes que la visibilidad declarada deja ver: nombre, instalador, fechas y permisos concedidos por grupo. No lee su contenido, no puntúa y esos nombres no entran al historial.",
+                    " No lee mensajes, cámara, micrófono, contactos ni ubicación. La pantalla Aplicaciones lista los paquetes que la visibilidad declarada deja ver: nombre, instalador, fechas y permisos concedidos por grupo. No lee sus datos, no puntúa y esos nombres no entran al historial. Solo si lo pides, abre el APK de una aplicación para buscar SDKs o analizar su manifiesto; nada de eso sale del teléfono.",
             )
         }
         item {

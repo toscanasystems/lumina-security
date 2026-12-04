@@ -52,6 +52,33 @@ object TrackerCheck {
         }
 
     /**
+     * Busca firmas entre las clases que el APK define. Una clase coincide si su nombre
+     * es la firma o empieza por ella más un punto, igual que con el nombre de paquete.
+     * Sin lista cargada o sin clases, no hay coincidencias.
+     */
+    fun hitsInClasses(
+        packageName: String,
+        classNames: Iterable<String>,
+        trackers: List<KnownTracker>,
+    ): List<TrackerHit> {
+        val bySignature = trackers.filter { accepts(it) }.groupBy { it.signature.trim().lowercase() }
+        if (bySignature.isEmpty()) return emptyList()
+        val found = LinkedHashMap<String, KnownTracker>()
+        for (className in classNames) {
+            var candidate = className.trim().lowercase()
+            while (candidate.isNotEmpty()) {
+                bySignature[candidate]?.forEach { found.putIfAbsent("${it.signature}|${it.name}", it) }
+                val cut = candidate.lastIndexOf('.')
+                if (cut <= 0) break
+                candidate = candidate.substring(0, cut)
+            }
+        }
+        return found.values.map {
+            TrackerHit(packageName = packageName, sdkName = it.name, category = it.category, source = it.source)
+        }
+    }
+
+    /**
      * El nombre de paquete siempre se ve. Los nombres de clase solo cuentan
      * si el APK se leyó. Esta versión no lo lee.
      */

@@ -1,6 +1,8 @@
 package com.lumina.security.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lumina.security.feature.appreport.AppReportScreen
 import com.lumina.security.feature.apps.AppsScreen
 import com.lumina.security.feature.dashboard.DashboardScreen
 import com.lumina.security.feature.findings.FindingDetailScreen
@@ -29,6 +32,9 @@ import com.lumina.security.feature.settings.SettingsScreen
 @Composable
 fun LuminaHost(viewModel: ScanViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val apkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.analyzeApkFile(uri.toString())
+    }
     BackHandler(enabled = state.destination != LuminaDestination.Dashboard) {
         viewModel.onBack()
     }
@@ -94,6 +100,18 @@ fun LuminaHost(viewModel: ScanViewModel) {
                     focusedPackage = state.focusedPackage,
                     onFilter = viewModel::setAppFilter,
                     onRecent = viewModel::setRecentInstallsOnly,
+                    sdkScan = state.sdkScan,
+                    onAnalyze = viewModel::analyzeApp,
+                    onPickApk = { apkPicker.launch(arrayOf("*/*")) },
+                    onScanSdks = viewModel::scanSdks,
+                )
+                LuminaDestination.AppReport -> AppReportScreen(
+                    analysis = state.appReport,
+                    busy = state.appReportBusy,
+                    note = state.appReportNote,
+                    export = state.appReportExport,
+                    onExport = viewModel::exportAppReport,
+                    onExportConsumed = viewModel::consumeAppReportExport,
                 )
                 LuminaDestination.Settings -> SettingsScreen(
                     historyStock = state.historyStock,
@@ -121,4 +139,5 @@ private fun titleFor(destination: LuminaDestination): String = when (destination
     LuminaDestination.Detail -> "Hallazgo"
     LuminaDestination.Settings -> "Acerca de"
     LuminaDestination.Apps -> "Aplicaciones"
+    LuminaDestination.AppReport -> "Informe de la aplicación"
 }

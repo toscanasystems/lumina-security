@@ -56,8 +56,8 @@ Los umbrales de versión y de antigüedad del parche son una heurística local, 
 - No confirma infecciones.
 - No identifica herramientas de vigilancia, incluido Pegasus.
 - No lee mensajes, cámara, micrófono, contactos ni ubicación.
-- No enumera el teléfono entero. La pantalla Aplicaciones lista los paquetes que `<queries>` deja ver, con instalador, fechas y permisos concedidos por grupo. No lee su contenido, no puntúa y esos nombres no entran al historial. Lúmina ve las aplicaciones con icono de inicio. Una aplicación oculta no aparece aquí. La comparación contra indicadores conocidos usa la lista versionada en `docs/INDICADORES.md`, copiada de los `package_names.txt` de MVT y de Amnesty International. No se descarga al ejecutar. Una coincidencia no suma puntos y no entra al historial. No se leen los APK. El nombre de paquete visible también se contrasta con SDKs de rastreo conocidos, copiados de Exodus Privacy y citados en `docs/INDICADORES.md`. Un SDK que solo esté dentro del archivo no se ve. Esa coincidencia no suma puntos y no entra al historial.
-- No integra Drozer, Frida ni Nmap, y no envía archivos a VirusTotal ni a ningún otro servicio. MobSF no corre dentro de la app. La pantalla Aplicaciones es el listado; no sustituye a esas herramientas.
+- No enumera el teléfono entero. La pantalla Aplicaciones lista los paquetes que `<queries>` deja ver, con instalador, fechas y permisos concedidos por grupo. No lee su contenido, no puntúa y esos nombres no entran al historial. Lúmina ve las aplicaciones con icono de inicio. Una aplicación oculta no aparece aquí. La comparación contra indicadores conocidos usa la lista versionada en `docs/INDICADORES.md`, copiada de los `package_names.txt` de MVT y de Amnesty International. No se descarga al ejecutar. Una coincidencia no suma puntos y no entra al historial. El nombre de paquete visible también se contrasta con SDKs de rastreo conocidos, copiados de Exodus Privacy y citados en `docs/INDICADORES.md`. El APK solo se abre cuando lo pides (ver Análisis de una aplicación). Esa coincidencia no suma puntos y no entra al historial.
+- No integra Drozer, Frida ni Nmap, y no envía archivos a VirusTotal ni a ningún otro servicio. MobSF no corre dentro de la app. El análisis de una aplicación toma de MobSF solo la idea de un informe por niveles; es estático y local, sin análisis dinámico, sin API ni detección de malware. No sustituye a esas herramientas.
 - No pide permisos sensibles. El único permiso es `ACCESS_NETWORK_STATE`, de tipo normal y concedido al instalar: sirve para ver el transporte VPN y no muestra el tráfico.
 - No incluye telemetría, publicidad ni rastreadores.
 - No envía el análisis fuera del dispositivo. Cada análisis se guarda cifrado en el almacenamiento privado: fecha, versión, puntuación, suma interna, máximo teórico y, por hallazgo, identificador, severidad, confianza, exposición, aporte y el valor leído. Ese valor no incluye nombres de paquete ni sujetos de certificados. Un registro anterior, sin el valor, se sigue leyendo. Se conservan los últimos 30. Si el archivo no se puede descifrar, no se reescribe ni se borra: se puede dejar intacto o iniciar otro, y el anterior se renombra. La pantalla del análisis actual sigue en memoria.
@@ -67,6 +67,10 @@ Los umbrales de versión y de antigüedad del parche son una heurística local, 
 La pantalla pone primero el hecho y la puntuación, con una frase de qué depende ese número. Cada hallazgo dice el valor leído, por qué importa y qué hacer. Si el sistema tiene una pantalla para ese ajuste, un botón la abre. El informe repite ese valor y esa acción. La fórmula queda en Detalle del análisis. La pantalla y el informe ponen primero el hecho, con los conteos del historial: cuántas aplicaciones pueden leer notificaciones y cuántas pueden administrar el teléfono. La puntuación va después. Desde la pantalla del análisis, y desde Acerca de para un análisis ya guardado, se exporta un informe en texto, Markdown o PDF. El PDF lo dibuja Android con `PdfDocument`, sin librería nueva. El archivo se crea en el teléfono y se entrega al diálogo de compartir del sistema. Lúmina no lo sube. Lleva fecha, versión, puntuación visible, suma interna, máximo teórico y las doce entradas en los dos bloques, incluidas las que quedan en «Sin hallazgo». El informe de un registro guardado usa el valor leído. Si ese registro no lo tiene, la línea lo dice y no inventa el dato.
 
 Acerca de tiene además «Exportar para análisis forense». Genera `lumina-forense-AAAA-MM-DD.json` en el teléfono y lo entrega al mismo diálogo de compartir. Lleva las aplicaciones de usuario que `<queries>` deja ver, con nombre de paquete y versión, y los ajustes ya leídos: parche, bloqueo, depuración, accesibilidad, administradores y certificados. El arreglo `packages` usa los campos que MVT lee (`name`, `installer`, `system`, `third_party`). No lleva mensajes, contactos, ubicación, rutas ni identificadores del teléfono. No confirma ni descarta una infección.
+
+## Análisis de una aplicación
+
+Desde Aplicaciones, «Analizar esta aplicación» o «Analizar un APK» (el archivo se elige con el selector del sistema; no hay permiso nuevo) abre un informe estático con niveles Alto, Medio, Bajo e Informativo. Lee el manifiesto con `PackageManager` (permisos pedidos, servicios, receptores y proveedores exportados sin permiso, depurable, copias de seguridad, tráfico sin cifrar, versión de destino, certificado del firmante) y los nombres de clase de `classes*.dex` para buscar las firmas de SDKs de Exodus Privacy. Cada hallazgo dice qué se leyó y qué hacer. Son heurísticas de Lúmina: no confirman una vulnerabilidad y que no haya hallazgos no significa que la aplicación sea segura. No ejecuta la aplicación, no mira tráfico y no puntúa. El informe se exporta en HTML (un solo archivo, sin scripts ni recursos externos) o JSON al diálogo de compartir. «Buscar SDKs en las apps de usuario» hace solo la parte de clases sobre las aplicaciones de usuario visibles.
 
 ## Privacidad
 
@@ -86,6 +90,7 @@ Un solo módulo Gradle `:app`, paquete `com.lumina.security`. Los paquetes marca
 | `core/rules` | Las doce comprobaciones, Kotlin puro |
 | `core/indicators` | Indicadores citados de MVT y Amnesty, y firmas de SDKs citadas de Exodus Privacy. No puntúan |
 | `core/apps` | Lista informativa de paquetes visibles. No puntúa |
+| `core/appscan` | Hechos del manifiesto, reglas estáticas por nivel y lector de `classes*.dex`. No puntúa |
 | `core/report` | Informe en texto y Markdown del análisis, y el JSON forense |
 | `core/security` | Umbrales, límites del producto y puntuación |
 | `ui` | Actividad, tema y navegación. No es una comprobación |
@@ -95,6 +100,7 @@ Un solo módulo Gradle `:app`, paquete `com.lumina.security`. Los paquetes marca
 | `feature/dashboard` | Pantalla inicial |
 | `feature/scan` | Estado MVVM del análisis |
 | `feature/findings` | Lista y detalle |
+| `feature/appreport` | Informe estático de una aplicación |
 | `feature/settings` | Qué hace y qué no hace |
 
 Hay un solo `ScanViewModel`: el estado de la aplicación es el resultado de la revisión. El resto de pantallas son navegación sobre ese estado.

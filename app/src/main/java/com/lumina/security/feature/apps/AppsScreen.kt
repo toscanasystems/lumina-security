@@ -46,6 +46,7 @@ import com.lumina.security.core.indicators.KnownTrackers
 import com.lumina.security.core.indicators.ObservedApp
 import com.lumina.security.core.indicators.TrackerAssessment
 import com.lumina.security.core.indicators.TrackerCheck
+import com.lumina.security.feature.scan.SdkScanState
 import java.text.DateFormat
 import java.util.Date
 
@@ -59,6 +60,10 @@ fun AppsScreen(
     focusedPackage: String?,
     onFilter: (AppListFilter) -> Unit,
     onRecent: (Boolean) -> Unit,
+    sdkScan: SdkScanState = SdkScanState(),
+    onAnalyze: (String) -> Unit = {},
+    onPickApk: () -> Unit = {},
+    onScanSdks: () -> Unit = {},
     nowMillis: Long = System.currentTimeMillis(),
     modifier: Modifier = Modifier,
 ) {
@@ -91,6 +96,12 @@ fun AppsScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+        )
+        ActionRow(
+            sdkScan = sdkScan,
+            canScan = loaded && AppInventory.count(apps, AppListFilter.USER) > 0,
+            onPickApk = onPickApk,
+            onScanSdks = onScanSdks,
         )
         FilterRow(
             apps = apps,
@@ -136,7 +147,9 @@ fun AppsScreen(
                     app = row.app,
                     highlighted = row.app.packageName == focusedPackage,
                     indicatorHits = IndicatorCheck.hitsFor(row.app.packageName, indicators),
-                trackerHits = TrackerCheck.hitsFor(row.app.packageName, trackers),
+                trackerHits = TrackerCheck.hitsFor(row.app.packageName, trackers) +
+                        sdkScan.hits[row.app.packageName].orEmpty(),
+                    onAnalyze = onAnalyze,
                 )
             }
         }
@@ -145,7 +158,9 @@ fun AppsScreen(
                 app = app,
                 highlighted = app.packageName == focusedPackage,
                 indicatorHits = IndicatorCheck.hitsFor(app.packageName, indicators),
-                trackerHits = TrackerCheck.hitsFor(app.packageName, trackers),
+                trackerHits = TrackerCheck.hitsFor(app.packageName, trackers) +
+                    sdkScan.hits[app.packageName].orEmpty(),
+                onAnalyze = onAnalyze,
             )
         }
         }
@@ -159,6 +174,46 @@ private fun MissingApp(packageName: String) {
         Text(packageName, style = MaterialTheme.typography.bodySmall)
         SettingsButton(packageName)
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ActionRow(
+    sdkScan: SdkScanState,
+    canScan: Boolean,
+    onPickApk: () -> Unit,
+    onScanSdks: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onPickApk) { Text("Analizar un APK") }
+            TextButton(onClick = onScanSdks, enabled = canScan && !sdkScan.running) {
+                Text("Buscar SDKs en las apps de usuario")
+            }
+        }
+        sdkScanLine(sdkScan)?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+fun sdkScanLine(scan: SdkScanState): String? = when {
+    scan.running -> "Leyendo APK: ${scan.done} de ${scan.total}."
+    scan.finished && scan.apkRead == 0 -> "No se pudo leer ningún APK. No se afirma que no haya SDKs."
+    scan.finished && scan.hits.isEmpty() ->
+        "Se leyeron ${scan.apkRead} de ${scan.total} APK. ${KnownTrackers.NONE_NOTE}"
+    scan.finished ->
+        "Se leyeron ${scan.apkRead} de ${scan.total} APK. ${scan.hits.size} aplicaciones tienen algún SDK de la lista. " +
+            "${KnownTrackers.MATCH_NOTE}"
+    else -> null
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -232,6 +287,7 @@ private fun AppRow(
     highlighted: Boolean,
     indicatorHits: List<com.lumina.security.core.indicators.IndicatorHit> = emptyList(),
     trackerHits: List<com.lumina.security.core.indicators.TrackerHit> = emptyList(),
+    onAnalyze: (String) -> Unit = {},
 ) {
     var open by remember(app.packageName, highlighted) { mutableStateOf(highlighted) }
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -261,7 +317,7 @@ private fun AppRow(
                     Text(hit.source, style = MaterialTheme.typography.bodySmall)
                     Text(KnownIndicators.MATCH_NOTE)
                 }
-                trackerHits.forEach { hit ->
+                trackerHits.distinctBy { it.sdkName }.forEach { hit ->
                     Text(hit.sdkName)
                     Text(hit.category, style = MaterialTheme.typography.bodySmall)
                     Text(hit.source, style = MaterialTheme.typography.bodySmall)
@@ -273,6 +329,9 @@ private fun AppRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelLarge,
                     )
+                }
+                TextButton(onClick = { onAnalyze(app.packageName) }) {
+                    Text("Analizar esta aplicación")
                 }
                 SettingsButton(app.packageName)
             }
