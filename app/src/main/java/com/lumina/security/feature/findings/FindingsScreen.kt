@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.lumina.security.core.report.FindingStatus
+import com.lumina.security.core.report.ReadableText
 import com.lumina.security.core.apps.AppInventory
 import com.lumina.security.core.history.ScanComparison
 import com.lumina.security.core.history.SeverityShift
@@ -152,7 +153,10 @@ private fun AttentionCardView(card: AttentionCard, onOpen: () -> Unit) {
                 )
                 StatusMark(card.status)
             }
-            Text("Valor leído: ${card.found}", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                ReadableText.withPackageBreaks("Valor leído: ${card.found}"),
+                style = MaterialTheme.typography.bodyLarge,
+            )
             Text(card.why, style = MaterialTheme.typography.bodyLarge)
             Text(card.action, style = MaterialTheme.typography.bodyLarge)
             val target = SettingsTargets.forId(card.id)
@@ -385,7 +389,7 @@ fun FindingDetailScreen(
                 Column {
                     AppInventory.packagesInEvidence(finding.evidence).forEach { packageName ->
                         TextButton(onClick = { onOpenApp(packageName) }) {
-                            Text("Ver $packageName")
+                            Text(ReadableText.withPackageBreaks("Ver $packageName"))
                         }
                     }
                 }
@@ -414,6 +418,6 @@ fun FindingDetailScreen(
 private fun DetailBlock(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Text(value, style = MaterialTheme.typography.bodyLarge)
+        Text(ReadableText.withPackageBreaks(value), style = MaterialTheme.typography.bodyLarge)
     }
 }

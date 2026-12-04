@@ -44,6 +44,8 @@ class IndicatorCheckTest {
         val hits = (assessment as IndicatorAssessment.Checked).hits
         assertEquals(listOf("com.ejemplo.indicador.extra"), hits.map { it.packageName })
         assertTrue(IndicatorCheck.hitsFor("com.otra.aplicacion", assessment).isEmpty())
+        val glued = IndicatorCheck.assess(listOf("com.ejemplo.indicadorfalso"), listOf(example))
+        assertTrue((glued as IndicatorAssessment.Checked).hits.isEmpty())
         val none = IndicatorCheck.assess(listOf("com.otra.aplicacion"), listOf(example))
         assertTrue((none as IndicatorAssessment.Checked).hits.isEmpty())
         assertEquals(
@@ -54,17 +56,64 @@ class IndicatorCheckTest {
 
     @Test
     fun anEmptyListSaysNothingIsLoaded() {
-        val assessment = IndicatorCheck.assess(listOf("com.ejemplo.indicador"), KnownIndicators.entries)
+        val assessment = IndicatorCheck.assess(listOf("com.ejemplo.indicador"), emptyList())
         assertEquals(IndicatorAssessment.NoneLoaded, assessment)
         assertEquals("No hay indicadores cargados en esta versión.", KnownIndicators.EMPTY_NOTE)
-        assertTrue(KnownIndicators.entries.isEmpty())
+    }
+
+    @Test
+    fun aCitedEntryMatchesAndOneWithoutASourceDoesNotLoad() {
+        assertTrue(KnownIndicators.entries.isNotEmpty())
+        KnownIndicators.entries.forEach { indicator ->
+            assertTrue(indicator.source.startsWith("http").or(indicator.source.contains("https://")))
+            assertTrue(IndicatorCheck.accepts(indicator))
+        }
+        val cited = KnownIndicators.entries.first { it.pattern == "com.serv.services" }
+        val hit = IndicatorCheck.assess(listOf("com.serv.services"), listOf(cited))
+        assertEquals("NoviSpy", (hit as IndicatorAssessment.Checked).hits.single().family)
+        val sourceless = cited.copy(source = " ")
+        val dropped = IndicatorCheck.assess(listOf("com.serv.services"), listOf(sourceless))
+        assertEquals(IndicatorAssessment.NoneLoaded, dropped)
+    }
+
+    @Test
+    fun aBroadFragmentDoesNotMatchOrdinaryPackages() {
+        val broad = listOf(
+            KnownIndicator("com.*.spy", "Amplio", "Fuente de prueba", "2026-12-03"),
+            KnownIndicator("com.android", "Amplio", "Fuente de prueba", "2026-12-03"),
+            KnownIndicator("spy", "Amplio", "Fuente de prueba", "2026-12-03"),
+            KnownIndicator("xx.an", "Corto", "Fuente de prueba", "2026-12-03"),
+            KnownIndicator("it.taog", "Corto", "Fuente de prueba", "2026-12-03"),
+        )
+        assertTrue(broad.none { IndicatorCheck.accepts(it) })
+        val ordinary = listOf(
+            "com.android.vending",
+            "com.google.android.gms",
+            "com.google.android.projection.gearhead",
+            "com.whatsapp",
+            "com.sec.android.app.launcher",
+            "com.samsung.android.kgclient",
+            "com.android.settings",
+        )
+        val shipped = IndicatorCheck.assess(ordinary, KnownIndicators.entries)
+        assertTrue((shipped as IndicatorAssessment.Checked).hits.isEmpty())
+        val mixed = IndicatorCheck.assess(ordinary + "com.android.core", broad + KnownIndicators.entries)
+        val hits = (mixed as IndicatorAssessment.Checked).hits
+        assertEquals(listOf("com.android.core"), hits.map { it.packageName })
+        assertTrue(hits.none { it.family == "Amplio" || it.family == "Corto" })
+        val child = IndicatorCheck.assess(listOf("com.android.cored", "com.android.core.modulo"), KnownIndicators.entries)
+        val childHits = (child as IndicatorAssessment.Checked).hits.map { it.packageName to it.family }
+        assertEquals(
+            listOf("com.android.cored" to "Morpheus", "com.android.core.modulo" to "Morpheus"),
+            childHits,
+        )
     }
 
     @Test
     fun matchesDoNotChangeTheScoreAndStayOutOfHistory() {
-        val packageName = "com.ejemplo.indicador"
+        val packageName = "com.serv.services"
         val before = RiskScoreCalculator.calculate(SecurityRules.defaults.map { it.evaluate(worstSnapshot()) })
-        val assessment = IndicatorCheck.assess(listOf(packageName), listOf(example))
+        val assessment = IndicatorCheck.assess(listOf(packageName), KnownIndicators.entries)
         val after = RiskScoreCalculator.calculate(SecurityRules.defaults.map { it.evaluate(worstSnapshot()) })
         assertTrue(assessment is IndicatorAssessment.Checked)
         assertEquals(before.uncappedSum, after.uncappedSum)

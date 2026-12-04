@@ -5,16 +5,16 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
@@ -30,7 +30,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.lumina.security.core.report.ReadableText
 import com.lumina.security.core.apps.AppInventory
 import com.lumina.security.core.apps.AppListFilter
 import com.lumina.security.core.apps.AppListRow
@@ -90,30 +92,14 @@ fun AppsScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
         )
-        Row(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-                AppInventory.filterOrder.forEach { item ->
-                    val title = "${item.label()} ${AppInventory.count(apps, item)}"
-                    if (item == filter) {
-                        Button(onClick = { onFilter(item) }) { Text(title) }
-                    } else {
-                        TextButton(onClick = { onFilter(item) }) { Text(title) }
-                    }
-                }
-                if (recentOnly) {
-                    Button(onClick = { onRecent(false) }) {
-                        Text("Últimos 30 días ${recent.size}")
-                    }
-                } else {
-                    TextButton(onClick = { onRecent(true) }) {
-                        Text("Últimos 30 días ${recent.size}")
-                    }
-                }
-        }
+        FilterRow(
+            apps = apps,
+            filter = filter,
+            recentOnly = recentOnly,
+            recentCount = recent.size,
+            onFilter = onFilter,
+            onRecent = onRecent,
+        )
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -173,6 +159,55 @@ private fun MissingApp(packageName: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FilterRow(
+    apps: List<AppSight>,
+    filter: AppListFilter,
+    recentOnly: Boolean,
+    recentCount: Int,
+    onFilter: (AppListFilter) -> Unit,
+    onRecent: (Boolean) -> Unit,
+) {
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        AppInventory.filterOrder.forEach { item ->
+            FilterChip(
+                label = "${item.label()} ${AppInventory.count(apps, item)}",
+                selected = item == filter,
+                onClick = { onFilter(item) },
+            )
+        }
+        FilterChip(
+            label = "Últimos 30 días $recentCount",
+            selected = recentOnly,
+            onClick = { onRecent(!recentOnly) },
+        )
+    }
+}
+
+@Composable
+private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val text = @Composable {
+        Text(
+            text = label,
+            softWrap = false,
+            maxLines = 1,
+            overflow = TextOverflow.Visible,
+        )
+    }
+    if (selected) {
+        Button(onClick = onClick, modifier = Modifier.widthIn(min = 48.dp)) { text() }
+    } else {
+        TextButton(onClick = onClick, modifier = Modifier.widthIn(min = 48.dp)) { text() }
+    }
+}
+
 fun appSummaryLine(app: AppSight): String {
     val installer = app.installerPackage?.takeIf { it.isNotBlank() } ?: "Sin instalador conocido"
     return "${app.label} · $installer · ${compactPermissions(app)}"
@@ -206,7 +241,7 @@ private fun AppRow(
         ) {
             Text(app.label, style = MaterialTheme.typography.titleMedium)
             Text(
-                text = appSummaryLine(app).substringAfter(" · "),
+                text = ReadableText.withPackageBreaks(appSummaryLine(app).substringAfter(" · ")),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
