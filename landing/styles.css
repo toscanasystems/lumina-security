@@ -1,13 +1,24 @@
 :root {
-  --ink: #111827;
-  --muted: #4b5563;
-  --paper: #ffffff;
-  --card: #ffffff;
+  --colorMarca: #1a6b6b;
+  --colorMarcaSobre: #ffffff;
+  --textoPrincipal: #111827;
+  --textoSecundario: #4b5563;
+  --textoTerciario: #6b7280;
+  --superficie: #ffffff;
+  --superficieVariante: #e8f7f7;
+  --estadoAtencion: #8c1d18;
+  --estadoRevisar: #5c3b00;
+  --estadoSinProblema: #0a4f49;
+  --estadoNoLeido: #3a3a3e;
+  --ink: var(--textoPrincipal);
+  --muted: var(--textoSecundario);
+  --paper: var(--superficie);
+  --card: var(--superficie);
   --line: #e5e7eb;
-  --teal: #1a6b6b;
-  --teal-dark: #1a6b6b;
+  --teal: var(--colorMarca);
+  --teal-dark: var(--colorMarca);
   --pending-bg: #f3f4f6;
-  --pending-ink: #4b5563;
+  --pending-ink: var(--textoSecundario);
   --measure: 46rem;
   color-scheme: light;
 }
@@ -196,6 +207,7 @@ li {
 .hero-mark {
   width: clamp(5.5rem, 18vw, 8.5rem);
   height: auto;
+  color: var(--colorMarca);
 }
 
 main {

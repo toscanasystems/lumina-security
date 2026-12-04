@@ -4,10 +4,8 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Lámpara y haz. Todo el trazo cabe en el círculo seguro de 66 dp. -->
     <path
-        android:fillColor="#F4F7F6"
-        android:pathData="M54,27.9c2.3,10.1 11.6,15.9 11.6,26.1c0,11.6 -7.3,18.8 -11.6,24.6c-4.4,-5.8 -11.6,-13 -11.6,-24.6c0,-10.2 9.3,-16 11.6,-26.1z" />
-    <path
-        android:fillColor="#D7F3EE"
-        android:pathData="M54,39.5c1.3,6.5 6.5,10.2 6.5,16.7c0,6.5 -4,10.9 -6.5,14.5c-2.5,-3.6 -6.5,-8 -6.5,-14.5c0,-6.5 5.2,-10.2 6.5,-16.7z" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,26 L58,26 L64,36 L72,36 L72,42 L60,42 L66,76 L42,76 L48,42 L36,42 L36,36 L44,36 Z" />
 </vector>
