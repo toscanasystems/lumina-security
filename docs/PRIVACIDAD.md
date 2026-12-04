@@ -8,6 +8,7 @@ En cada análisis, Lúmina lee estos datos del sistema:
 
 - Qué paquetes están registrados para leer notificaciones. No lee el contenido de esas notificaciones.
 - Qué paquetes son administradores activos del dispositivo y, si el sistema lo muestra, si son de sistema.
+- Si la red activa es una VPN y, a la vez, hay al menos un certificado de usuario. Esa comprobación usa las dos lecturas que ya existían. No identifica la aplicación de la VPN.
 - Versión de Android.
 - Nivel del parche de seguridad.
 - Estado del bloqueo de pantalla.
@@ -19,6 +20,10 @@ En cada análisis, Lúmina lee estos datos del sistema:
 - La combinación de opciones de desarrollador con depuración inalámbrica.
 
 La pantalla Aplicaciones, aparte del análisis, lee los paquetes que la visibilidad del sistema devuelve. `<queries>` concede ver las aplicaciones que responden a `MAIN` con categoría `LAUNCHER`: las que tienen icono de inicio, incluidas las que instaló el usuario. No concede el inventario completo y no es `QUERY_ALL_PACKAGES`. Lúmina ve las aplicaciones con icono de inicio. Una aplicación oculta no aparece aquí. Administradores y accesibilidad no usan esa visibilidad: se leen de `DevicePolicyManager` y de `Settings`. De cada paquete visible toma el nombre, la etiqueta, la versión (`versionName` y `versionCode`), el instalador (`getInstallSourceInfo` o `getInstallerPackageName`), la primera instalación, la última actualización, si es de sistema y los permisos ya concedidos de cámara, micrófono, ubicación, contactos, SMS, teléfono y notificaciones. En la fila, cada permiso sale por grupo, no como un recuento. No abre sus archivos ni su contenido. Esa lista no puntúa. Esos nombres no entran al historial. La lista se calcula en el teléfono y no se envía a ningún sitio.
+
+La comparación contra indicadores conocidos usa una lista versionada en el proyecto, no una descarga. En esta versión la lista está vacía y la pantalla dice: «No hay indicadores cargados en esta versión.» Una coincidencia, cuando la lista tenga entradas de una fuente citada, muestra el nombre, la familia y la fuente, y el texto «Coincide con un indicador conocido. Esto no confirma una infección: requiere análisis externo.» Si no hay coincidencias, se dice eso contra la lista cargada, sin afirmar que el teléfono esté limpio. Esas coincidencias no puntúan y no entran al historial.
+
+Los SDKs de rastreo tampoco tienen lista cargada. Lúmina no abre el APK de las aplicaciones. Si no puede leerlo, no marca ninguno. La pantalla lo dice.
 
 El historial guarda la fecha, la versión de la app, la puntuación visible, la suma interna, el máximo teórico y, por hallazgo, el identificador, la severidad, la confianza, la exposición, el aporte y el valor leído. Ese valor es el dato de la comprobación, por ejemplo el interruptor de desarrollador o la fecha del parche. No incluye nombres de paquete ni sujetos de certificados. En las comprobaciones de notificaciones y de administradores guarda solo el conteo. Un registro anterior, sin ese campo, se sigue leyendo.
 
@@ -42,13 +47,13 @@ Cada análisis se escribe en el almacenamiento privado de la app, en `scan-histo
 
 Se conservan los últimos 30 análisis. Al superar ese número se elimina el registro más antiguo.
 
-Acerca de permite borrar el historial. Antes de hacerlo muestra cuántos análisis hay guardados y pide confirmación. El borrado elimina `scan-history.bin` y los archivos archivados `scan-history.bin.unread-<fecha>`. La pantalla dice cuántos archivos se borraron y, si alguno no se pudo borrar, lo dice con su nombre. Si no hay historial, la acción no aparece. El archivo también sale del teléfono al desinstalar Lúmina o al borrar los datos de la app en los ajustes del sistema. Si un archivo no se puede descifrar, Lúmina no lo borra por su cuenta al guardar un análisis nuevo: se puede dejar intacto o iniciar un historial nuevo, y en ese caso el anterior se renombra.
+Acerca de permite borrar el historial. Antes de hacerlo muestra cuántos análisis hay guardados, cuántos archivos archivados hay y su tamaño total aproximado, y pide confirmación. El borrado elimina `scan-history.bin` y los archivos archivados `scan-history.bin.unread-<fecha>`. La pantalla dice cuántos archivos se borraron y, si alguno no se pudo borrar, lo dice con su nombre. Si no hay historial, la acción no aparece. El archivo también sale del teléfono al desinstalar Lúmina o al borrar los datos de la app en los ajustes del sistema. Si un archivo no se puede descifrar, Lúmina no lo borra por su cuenta al guardar un análisis nuevo: se puede dejar intacto o iniciar un historial nuevo, y en ese caso el anterior se renombra.
 
 ## Informe
 
 El informe se arma desde el análisis abierto o desde un registro del historial. Si el registro tiene el valor leído, el informe lo usa. Si es un registro anterior y no lo tiene, esa línea dice: «Análisis guardado sin evidencia. Vuelve a analizar para incluir el valor leído.» No se rellena con un valor supuesto. Los nombres de paquete siguen solo en la pantalla del análisis abierto.
 
-El archivo lleva la fecha en UTC, la versión de la app, la puntuación visible, la suma interna y el máximo teórico. Después van los dos bloques, «Quién puede verte» y «Salud del dispositivo», con las once entradas. Las que no pidieron atención figuran como «Sin hallazgo». Cada entrada trae identificador, título, severidad, confianza, evidencia, explicación y corrección.
+El archivo lleva la fecha en UTC, la versión de la app, la puntuación visible, la suma interna y el máximo teórico. Después van los dos bloques, «Quién puede verte» y «Salud del dispositivo», con las doce entradas. Las que no pidieron atención figuran como «Sin hallazgo». Cada entrada trae identificador, título, severidad, confianza, evidencia, explicación y corrección.
 
 Los nombres de paquete van solo en la evidencia del hallazgo que los produjo. El informe no lleva rutas del almacenamiento, ni identificadores del teléfono, ni de la persona. El propio texto dice que Lúmina no confirma infecciones ni detecta Pegasus, y que no sustituye una revisión profesional.
 

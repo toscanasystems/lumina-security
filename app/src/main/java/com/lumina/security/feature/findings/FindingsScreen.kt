@@ -1,5 +1,7 @@
 package com.lumina.security.feature.findings
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,36 +23,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.lumina.security.core.apps.AppInventory
 import com.lumina.security.core.history.ScanComparison
-import com.lumina.security.core.history.label
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import androidx.compose.ui.platform.LocalContext
+import com.lumina.security.core.history.SeverityShift
+import com.lumina.security.core.history.StoredFinding
 import com.lumina.security.core.model.CheckId
 import com.lumina.security.core.model.Finding
 import com.lumina.security.core.model.Severity
 import com.lumina.security.core.model.displayName
-import com.lumina.security.core.model.listSectionNote
-import com.lumina.security.core.model.listSectionTitle
 import com.lumina.security.core.model.needsAttention
-import com.lumina.security.core.report.PrivacyHeadline
 import com.lumina.security.core.report.ReportFormat
 import com.lumina.security.core.report.ScanReport
-import com.lumina.security.core.security.ProductLimits
 import com.lumina.security.core.security.RiskScore
-import com.lumina.security.core.security.ScorePolicy
 import com.lumina.security.data.local.ReportShare
 import com.lumina.security.feature.scan.HistoryRecovery
-
-private val severityGroups = listOf(
-    Severity.HIGH,
-    Severity.MEDIUM,
-    Severity.LOW,
-    Severity.INFO,
-    Severity.OK,
-)
 
 @Composable
 fun FindingsScreen(
@@ -73,129 +61,137 @@ fun FindingsScreen(
         }
         return
     }
-    val attention = findings.count { it.needsAttention() }
-    val layers = listOf(
-        "Quién puede verte" to findings.filter { it.id.startsWith("privacy.") },
-        "Salud del dispositivo" to findings.filter { !it.id.startsWith("privacy.") },
-    ).filter { it.second.isNotEmpty() }
+    val reading = FindingsCopy.read(findings, score)
+    var showAnalysis by remember(historyRecovery) {
+        mutableStateOf(historyRecovery != HistoryRecovery.None)
+    }
+    val quiet = findings.filter { !it.needsAttention() }.sortedBy { it.title }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
-            ScoreHeader(
-                score = score,
-                findings = findings,
-                attention = attention,
-                total = findings.size,
-            )
-        }
-        item {
-            ExportBlock(
-                findings = findings,
-                score = score,
-                appVersion = appVersion,
-                analyzedAtEpochMillis = analyzedAtEpochMillis,
-            )
-        }
-        item {
-            ComparisonBlock(
-                comparison = comparison,
-                historyNote = historyNote,
-                historyRecovery = historyRecovery,
-                onKeepUnreadableHistory = onKeepUnreadableHistory,
-                onStartNewHistory = onStartNewHistory,
-            )
-        }
-        layers.forEach { (layer, layerFindings) ->
-            item(key = "layer-$layer") {
-                Text(layer, style = MaterialTheme.typography.titleLarge)
+            Column(
+                modifier = Modifier.fillParentMaxHeight(),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = reading.headline,
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                Text(
+                    text = reading.scoreLabel,
+                    style = MaterialTheme.typography.displaySmall,
+                    modifier = Modifier.padding(top = 28.dp),
+                )
+                Text(
+                    text = reading.bandLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
-            severityGroups.map { severity ->
-                severity to layerFindings.filter { it.severity == severity }.sortedBy { it.id }
-            }.filter { it.second.isNotEmpty() }.forEach { (severity, group) ->
-                item(key = "group-$layer-${severity.name}") {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = severity.listSectionTitle(),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        severity.listSectionNote()?.let { note ->
-                            Text(
-                                text = note,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-                items(group, key = { it.id }) { finding ->
-                    FindingRow(
-                        finding = finding,
-                        points = score.pointsFor(finding.id),
-                        onClick = { onOpenFinding(finding.id) },
-                        onOpenApp = onOpenApp,
-                    )
-                }
+        }
+        if (reading.attention.isEmpty()) {
+            item { Text(FindingsCopy.EMPTY_ATTENTION, style = MaterialTheme.typography.bodyLarge) }
+        }
+        items(reading.attention, key = { it.id }) { card ->
+            AttentionCardView(card = card, onOpen = { onOpenFinding(card.id) })
+        }
+        item {
+            TextButton(onClick = { showAnalysis = !showAnalysis }) {
+                Text(
+                    if (showAnalysis) "Ocultar detalle del análisis" else FindingsCopy.ANALYSIS_SECTION,
+                )
+            }
+        }
+        if (showAnalysis) {
+            item {
+                AnalysisDetail(
+                    findings = findings,
+                    score = score,
+                    comparison = comparison,
+                    historyNote = historyNote,
+                    historyRecovery = historyRecovery,
+                    onKeepUnreadableHistory = onKeepUnreadableHistory,
+                    onStartNewHistory = onStartNewHistory,
+                    appVersion = appVersion,
+                    analyzedAtEpochMillis = analyzedAtEpochMillis,
+                )
+            }
+            items(quiet, key = { "quiet-${it.id}" }) { finding ->
+                QuietRow(finding = finding, onOpen = { onOpenFinding(finding.id) })
             }
         }
     }
 }
 
 @Composable
-private fun ScoreHeader(
-    score: RiskScore,
+private fun AttentionCardView(card: AttentionCard, onOpen: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(card.title, style = MaterialTheme.typography.titleMedium)
+            Text(card.why, style = MaterialTheme.typography.bodyLarge)
+            Text(card.action, style = MaterialTheme.typography.bodyLarge)
+            TextButton(onClick = onOpen) { Text(FindingsCopy.DETAIL_BUTTON) }
+        }
+    }
+}
+
+@Composable
+private fun QuietRow(finding: Finding, onOpen: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(finding.title, style = MaterialTheme.typography.bodyLarge)
+        Text(finding.severity.displayName(), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun AnalysisDetail(
     findings: List<Finding>,
-    attention: Int,
-    total: Int,
+    score: RiskScore,
+    comparison: ScanComparison?,
+    historyNote: String?,
+    historyRecovery: HistoryRecovery,
+    onKeepUnreadableHistory: () -> Unit,
+    onStartNewHistory: () -> Unit,
+    appVersion: String,
+    analyzedAtEpochMillis: Long?,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = PrivacyHeadline.fromFindings(findings),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text("Puntuación de configuración", style = MaterialTheme.typography.titleMedium)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(FindingsCopy.ANALYSIS_SECTION, style = MaterialTheme.typography.titleLarge)
+        Text(score.shownLabel(), style = MaterialTheme.typography.titleMedium)
         ScoreRing(score)
         ContributionBar(
             score = score,
             titles = findings.associate { it.id to it.title },
         )
         CoverageStrip(findings = findings)
-        Text(
-            text = ProductLimits.SCORE_NOTE,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = score.internalSumLabel(),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = "El anillo muestra ese porcentaje y el nombre de la banda. El color no es el único dato: el número y la etiqueta van escritos.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (score.score > ScorePolicy.MAX_SCORE) {
+        FindingsCopy.methodNotes(score).forEach { note ->
             Text(
-                text = "El cálculo superó el máximo teórico. Eso es un error de la escala, no una lectura del teléfono.",
+                text = note,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(
-            text = ProductLimits.VPN_ACTIVE_NETWORK_LIMIT,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        ComparisonBlock(
+            findings = findings,
+            comparison = comparison,
+            historyNote = historyNote,
+            historyRecovery = historyRecovery,
+            onKeepUnreadableHistory = onKeepUnreadableHistory,
+            onStartNewHistory = onStartNewHistory,
         )
-        Text(
-            text = if (attention == 0) {
-                "Ninguna de las $total comprobaciones pidió atención."
-            } else {
-                "$attention de $total comprobaciones piden atención."
-            },
-            style = MaterialTheme.typography.bodyMedium,
+        ExportBlock(
+            findings = findings,
+            score = score,
+            appVersion = appVersion,
+            analyzedAtEpochMillis = analyzedAtEpochMillis,
         )
     }
 }
@@ -244,6 +240,7 @@ private fun ExportBlock(
 
 @Composable
 private fun ComparisonBlock(
+    findings: List<Finding>,
     comparison: ScanComparison?,
     historyNote: String?,
     historyRecovery: HistoryRecovery,
@@ -271,16 +268,14 @@ private fun ComparisonBlock(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(comparison.summary(), style = MaterialTheme.typography.bodyMedium)
-        if (comparison.comparable) {
-            comparison.appeared.forEach { finding ->
-                Text("Apareció ${finding.id}: ${finding.severity.displayName()}, aporte ${finding.points}.")
-            }
-            comparison.resolved.forEach { finding ->
-                Text("Resuelto ${finding.id}: estaba en ${finding.severity.displayName()}.")
-            }
+        comparison.appeared.forEach { stored ->
+            Text("Apareció ${titleFor(stored, findings)}.")
+        }
+        comparison.resolved.forEach { stored ->
+            Text("Resuelto ${titleFor(stored, findings)}.")
         }
         comparison.severityChanged.forEach { shift ->
-            Text("Cambió ${shift.label()}.")
+            Text(shiftText(shift, findings))
         }
         val noMovement = comparison.appeared.isEmpty() &&
             comparison.resolved.isEmpty() &&
@@ -310,6 +305,14 @@ private fun ComparisonBlock(
     }
 }
 
+private fun titleFor(stored: StoredFinding, findings: List<Finding>): String =
+    findings.firstOrNull { it.id == stored.id }?.title ?: "Una comprobación"
+
+private fun shiftText(shift: SeverityShift, findings: List<Finding>): String {
+    val title = findings.firstOrNull { it.id == shift.id }?.title ?: "Una comprobación"
+    return "$title: de ${shift.before.displayName()} a ${shift.after.displayName()}."
+}
+
 @Composable
 private fun HistoryRecoveryActions(
     historyRecovery: HistoryRecovery,
@@ -328,55 +331,10 @@ private fun HistoryRecoveryActions(
 }
 
 @Composable
-private fun FindingRow(
-    finding: Finding,
-    points: Int,
-    onClick: () -> Unit,
-    onOpenApp: (String) -> Unit,
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(finding.title, style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = finding.severity.displayName(),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Text(
-                    text = "Confianza ${finding.confidence.displayName().lowercase()}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = "Aporta $points",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(
-                text = finding.evidence,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (finding.id == CheckId.NOTIFICATION_LISTENERS || finding.id == CheckId.DEVICE_ADMINS) {
-                AppInventory.packagesInEvidence(finding.evidence).forEach { packageName ->
-                    TextButton(onClick = { onOpenApp(packageName) }) {
-                        Text("Ver $packageName")
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun FindingDetailScreen(
     finding: Finding?,
     score: RiskScore,
+    onOpenApp: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (finding == null) {
@@ -385,7 +343,7 @@ fun FindingDetailScreen(
         }
         return
     }
-    val contribution = score.contributions.firstOrNull { it.findingId == finding.id }
+    val lines = FindingsCopy.technicalLines(finding, score)
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(24.dp),
@@ -393,22 +351,21 @@ fun FindingDetailScreen(
     ) {
         item {
             Text(finding.title, style = MaterialTheme.typography.headlineSmall)
-            Text("Identificador: ${finding.id}", style = MaterialTheme.typography.bodySmall)
         }
-        item { DetailBlock("Severidad", finding.severity.displayName()) }
-        item { DetailBlock("Confianza", finding.confidence.displayName()) }
-        item { DetailBlock("Exposición", finding.exposure.displayName()) }
-        item {
-            val formula = if (contribution == null) {
-                "Este hallazgo no entró en la suma."
-            } else {
-                "${contribution.impact} × ${contribution.exposure} × ${contribution.confidencePercent} % = ${contribution.points} puntos de suma interna."
+        items(lines, key = { it.label }) { line ->
+            DetailBlock(line.label, line.value)
+        }
+        if (finding.id == CheckId.NOTIFICATION_LISTENERS || finding.id == CheckId.DEVICE_ADMINS) {
+            item {
+                Column {
+                    AppInventory.packagesInEvidence(finding.evidence).forEach { packageName ->
+                        TextButton(onClick = { onOpenApp(packageName) }) {
+                            Text("Ver $packageName")
+                        }
+                    }
+                }
             }
-            DetailBlock("Aporte", formula)
         }
-        item { DetailBlock("Evidencia", finding.evidence) }
-        item { DetailBlock("Explicación", finding.explanation) }
-        item { DetailBlock("Corrección", finding.remediation) }
         if (finding.id == CheckId.DEVICE_ADMINS) {
             item {
                 val context = LocalContext.current
@@ -425,7 +382,6 @@ fun FindingDetailScreen(
                 }
             }
         }
-        item { DetailBlock("Limitaciones", finding.limitations) }
     }
 }
 

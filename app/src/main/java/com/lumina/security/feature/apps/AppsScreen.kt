@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,12 +30,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lumina.security.core.apps.AppInventory
 import com.lumina.security.core.apps.AppListFilter
 import com.lumina.security.core.apps.AppListRow
 import com.lumina.security.core.apps.AppSight
 import com.lumina.security.core.apps.AppTag
+import com.lumina.security.core.indicators.IndicatorAssessment
+import com.lumina.security.core.indicators.IndicatorCheck
+import com.lumina.security.core.indicators.KnownIndicators
+import com.lumina.security.core.indicators.KnownTrackers
+import com.lumina.security.core.indicators.ObservedApp
+import com.lumina.security.core.indicators.TrackerAssessment
+import com.lumina.security.core.indicators.TrackerCheck
 import java.text.DateFormat
 import java.util.Date
 
@@ -47,6 +60,14 @@ fun AppsScreen(
     nowMillis: Long = System.currentTimeMillis(),
     modifier: Modifier = Modifier,
 ) {
+    val indicators = IndicatorCheck.assess(
+        AppInventory.apply(apps, AppListFilter.USER).map { it.packageName },
+        KnownIndicators.entries,
+    )
+    val trackers = TrackerCheck.assess(
+        apps.map { ObservedApp(it.packageName, emptyList(), apkRead = false) },
+        KnownTrackers.entries,
+    )
     val matched = AppInventory.apply(apps, filter)
     val recent = AppInventory.installedSince(matched, nowMillis)
     val rows = AppInventory.rows(matched, nowMillis, recentOnly)
@@ -73,6 +94,9 @@ fun AppsScreen(
                 text = AppInventory.VISIBILITY_NOTE,
                 style = MaterialTheme.typography.bodyMedium,
             )
+            Text(indicatorNote(indicators), style = MaterialTheme.typography.bodyMedium)
+            Text(trackerNote(trackers), style = MaterialTheme.typography.bodyMedium)
+            Text(KnownTrackers.UNREAD_NOTE, style = MaterialTheme.typography.bodyMedium)
         }
         item {
             Row(
@@ -125,11 +149,16 @@ fun AppsScreen(
                 is AppListRow.Entry -> AppRow(
                     app = row.app,
                     highlighted = row.app.packageName == focusedPackage,
+                    indicatorHits = IndicatorCheck.hitsFor(row.app.packageName, indicators),
                 )
             }
         }
         items(self, key = { "self-${it.packageName}" }) { app ->
-            AppRow(app = app, highlighted = app.packageName == focusedPackage)
+            AppRow(
+                app = app,
+                highlighted = app.packageName == focusedPackage,
+                indicatorHits = IndicatorCheck.hitsFor(app.packageName, indicators),
+            )
         }
     }
 }
@@ -143,36 +172,54 @@ private fun MissingApp(packageName: String) {
     }
 }
 
+fun appSummaryLine(app: AppSight): String {
+    val installer = app.installerPackage?.takeIf { it.isNotBlank() } ?: "Sin instalador conocido"
+    return "${app.label} · $installer · ${AppInventory.permissionLine(app)}"
+}
+
 @Composable
-private fun AppRow(app: AppSight, highlighted: Boolean) {
+private fun AppRow(
+    app: AppSight,
+    highlighted: Boolean,
+    indicatorHits: List<com.lumina.security.core.indicators.IndicatorHit> = emptyList(),
+) {
+    var open by remember(app.packageName, highlighted) { mutableStateOf(highlighted) }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .clickable { open = !open }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(app.label, style = MaterialTheme.typography.titleMedium)
-            Text(app.packageName, style = MaterialTheme.typography.bodySmall)
-            Text(tagLine(app))
-            if (!app.installerPackage.isNullOrBlank()) {
-                Text(
-                    app.installerPackage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text("Instalada: ${formatEpoch(app.firstInstallTime)}")
-            Text("Actualizada: ${formatEpoch(app.lastUpdateTime)}")
-            PermissionGroups(app)
-            if (highlighted) {
+            Text(
+                text = appSummaryLine(app),
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (open) {
+                Text(app.packageName, style = MaterialTheme.typography.bodySmall)
+                Text(tagLine(app))
+                if (app.versionName.isNotBlank() || app.versionCode != 0L) {
+                    Text("Versión: ${app.versionName} (${app.versionCode})")
+                }
+                Text("Instalada: ${formatEpoch(app.firstInstallTime)}")
+                Text("Actualizada: ${formatEpoch(app.lastUpdateTime)}")
+                indicatorHits.forEach { hit ->
+                    Text(hit.family)
+                    Text(hit.source, style = MaterialTheme.typography.bodySmall)
+                    Text(KnownIndicators.MATCH_NOTE)
+                }
+                if (highlighted) {
                     Text(
                         "Desde Quién puede verte",
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
-            SettingsButton(app.packageName)
+                SettingsButton(app.packageName)
+            }
         }
     }
 }
@@ -184,18 +231,6 @@ private fun GroupHeading(text: String) {
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
     )
-}
-
-@Composable
-private fun PermissionGroups(app: AppSight) {
-    val groups = AppInventory.permissionGroups(app)
-    if (groups.isEmpty()) {
-        Text("Permisos concedidos: ninguno")
-        return
-    }
-    groups.forEach { group ->
-        Text("Permiso: $group")
-    }
 }
 
 @Composable
@@ -212,6 +247,22 @@ private fun SettingsButton(packageName: String) {
         }
     }) {
         Text("Abrir ajustes")
+    }
+}
+
+private fun indicatorNote(assessment: IndicatorAssessment): String = when (assessment) {
+    IndicatorAssessment.NoneLoaded -> KnownIndicators.EMPTY_NOTE
+    is IndicatorAssessment.Checked ->
+        if (assessment.hits.isEmpty()) KnownIndicators.NONE_NOTE else KnownIndicators.MATCH_NOTE
+}
+
+private fun trackerNote(assessment: TrackerAssessment): String = when (assessment) {
+    TrackerAssessment.NoneLoaded -> KnownTrackers.EMPTY_NOTE
+    TrackerAssessment.Unread -> KnownTrackers.UNREAD_NOTE
+    is TrackerAssessment.Checked -> if (assessment.hits.isEmpty()) {
+        "No se encontró ningún SDK de la lista cargada."
+    } else {
+        "Hay un SDK de la lista cargada. Esto no confirma una infección."
     }
 }
 

@@ -83,6 +83,7 @@ fun LuminaHost(viewModel: ScanViewModel) {
                 LuminaDestination.Detail -> FindingDetailScreen(
                     finding = state.findings.firstOrNull { it.id == state.selectedId },
                     score = state.score,
+                    onOpenApp = viewModel::openApps,
                 )
                 LuminaDestination.Apps -> AppsScreen(
                     apps = state.apps,

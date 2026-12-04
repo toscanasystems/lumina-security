@@ -24,6 +24,7 @@ private val checks = listOf(
     "Depuración ADB",
     "VPN activa",
     "Certificados de usuario",
+    "VPN con certificado de usuario",
     "Servicios de accesibilidad",
     "Desarrollador y depuración inalámbrica",
 )
@@ -58,7 +59,7 @@ fun ScanScreen(
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
-                    text = "Once comprobaciones, en el teléfono. Sin red y sin permisos sensibles.",
+                    text = "Doce comprobaciones, en el teléfono. Sin red y sin permisos sensibles.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
