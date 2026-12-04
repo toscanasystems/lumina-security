@@ -103,4 +103,25 @@ object ReportShare {
         chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(chooser)
     }
+
+    fun shareForensic(context: Context, fileName: String, body: String) {
+        require(fileName.startsWith("lumina-forense-") && fileName.endsWith(".json"))
+        require(!fileName.contains('/') && !fileName.contains('\\'))
+        val dir = File(context.cacheDir, "reports")
+        dir.mkdirs()
+        dir.listFiles()?.filter { it.name.startsWith("lumina-forense-") }?.forEach { file -> file.delete() }
+        val target = File(dir, fileName)
+        target.writeBytes(body.encodeToByteArray())
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.report", target)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "application/json"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_SUBJECT, "Lúmina — Informe para análisis forense")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            clipData = ClipData.newUri(context.contentResolver, "informe forense", uri)
+        }
+        val chooser = Intent.createChooser(send, "Compartir informe forense")
+        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(chooser)
+    }
 }

@@ -54,4 +54,12 @@ data class ScanUiState(
     val recentInstallsOnly: Boolean = false,
     val focusedPackage: String? = null,
     val appsReturn: LuminaDestination = LuminaDestination.Dashboard,
+    val forensicExport: ForensicExport? = null,
+    val forensicBusy: Boolean = false,
+    val forensicNote: String? = null,
+)
+
+data class ForensicExport(
+    val fileName: String,
+    val body: String,
 )

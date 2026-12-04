@@ -19,7 +19,7 @@ Revisado el 2026-12-03 en `C:\lumina`. Esta iteración todavía no está en un c
 - Historial cifrado. El sobre sigue en el byte 1. El texto nuevo es `LUMINA2` y guarda el valor leído. `LUMINA1` se sigue leyendo; su informe dice que no tiene ese valor.
 - `historyFileBytesDoNotContainPackageNames` arma el registro con `com.ejemplo.oyente`, `com.otro.oyente`, `com.ejemplo.admin` y `com.ejemplo/.Servicio`. Ninguno aparece en el texto que se cifra ni en los bytes de `scan-history.bin`. El archivo sí conserva «2 oyentes» y «1 administrador no de sistema». `CN=NO-DEBE-APARECER` tampoco entra.
 - Informe en texto, Markdown y PDF, desde el análisis abierto y desde Acerca de.
-- Único permiso: `ACCESS_NETWORK_STATE`. No hay `<queries>` ni `QUERY_ALL_PACKAGES`.
+- Único permiso: `ACCESS_NETWORK_STATE`. Hay `<queries>` para `MAIN`/`LAUNCHER`. No hay `QUERY_ALL_PACKAGES`.
 - Esta copia es 0.3.0, versionCode 3, para instalarse encima de la anterior. La release publicada sigue siendo `v0.2.0` hasta probar esa actualización en el teléfono.
 
 ## Qué revisa
@@ -53,7 +53,8 @@ Los umbrales de versión y de antigüedad del parche son una heurística local, 
 - No confirma infecciones.
 - No identifica herramientas de vigilancia, incluido Pegasus.
 - No lee mensajes, cámara, micrófono, contactos ni ubicación.
-- No enumera las aplicaciones instaladas.
+- No enumera el teléfono entero. La pantalla Aplicaciones lista los paquetes que `<queries>` deja ver, con instalador, fechas y permisos concedidos por grupo. No lee su contenido, no puntúa y esos nombres no entran al historial. Lúmina ve las aplicaciones con icono de inicio. Una aplicación oculta no aparece aquí.
+- No integra Drozer, Frida ni Nmap, y no envía archivos a VirusTotal ni a ningún otro servicio. MobSF no corre dentro de la app. La pantalla Aplicaciones es el listado; no sustituye a esas herramientas.
 - No pide permisos sensibles. El único permiso es `ACCESS_NETWORK_STATE`, de tipo normal y concedido al instalar: sirve para ver el transporte VPN y no muestra el tráfico.
 - No incluye telemetría, publicidad ni rastreadores.
 - No envía el análisis fuera del dispositivo. Cada análisis se guarda cifrado en el almacenamiento privado: fecha, versión, puntuación, suma interna, máximo teórico y, por hallazgo, identificador, severidad, confianza, exposición, aporte y el valor leído. Ese valor no incluye nombres de paquete ni sujetos de certificados. Un registro anterior, sin el valor, se sigue leyendo. Se conservan los últimos 30. Si el archivo no se puede descifrar, no se reescribe ni se borra: se puede dejar intacto o iniciar otro, y el anterior se renombra. La pantalla del análisis actual sigue en memoria.
@@ -62,13 +63,15 @@ Los umbrales de versión y de antigüedad del parche son una heurística local, 
 
 La pantalla y el informe ponen primero el hecho, con los conteos del historial: cuántas aplicaciones pueden leer notificaciones y cuántas pueden administrar el teléfono. La puntuación va después. Desde la pantalla del análisis, y desde Acerca de para un análisis ya guardado, se exporta un informe en texto, Markdown o PDF. El PDF lo dibuja Android con `PdfDocument`, sin librería nueva. El archivo se crea en el teléfono y se entrega al diálogo de compartir del sistema. Lúmina no lo sube. Lleva fecha, versión, puntuación visible, suma interna, máximo teórico y las once entradas en los dos bloques, incluidas las que quedan en «Sin hallazgo». El informe de un registro guardado usa el valor leído. Si ese registro no lo tiene, la línea lo dice y no inventa el dato.
 
+Acerca de tiene además «Exportar para análisis forense». Genera `lumina-forense-AAAA-MM-DD.json` en el teléfono y lo entrega al mismo diálogo de compartir. Lleva las aplicaciones de usuario que `<queries>` deja ver, con nombre de paquete y versión, y los ajustes ya leídos: parche, bloqueo, depuración, accesibilidad, administradores y certificados. El arreglo `packages` usa los campos que MVT lee (`name`, `installer`, `system`, `third_party`). No lleva mensajes, contactos, ubicación, rutas ni identificadores del teléfono. No confirma ni descarta una infección.
+
 ## Privacidad
 
 El detalle de qué se lee, qué no, el permiso y el historial está en [docs/PRIVACIDAD.md](docs/PRIVACIDAD.md).
 
 La copia de seguridad y la extracción a la nube están desactivadas. No hay dependencia de red ni SDK de analítica.
 
-`AndroidDeviceSnapshotSource` es el único punto que toca APIs de Android (`Build`, `Settings`, `KeyguardManager`, `ConnectivityManager` y `AndroidCAStore`). Las reglas reciben un `DeviceSnapshot` y se pueden ejecutar sin dispositivo.
+`AndroidDeviceSnapshotSource` lee el análisis (`Build`, `Settings`, `KeyguardManager`, `ConnectivityManager` y `AndroidCAStore`). `AndroidLaunchableAppsSource` lee aparte los paquetes visibles. Las reglas reciben un `DeviceSnapshot` y se pueden ejecutar sin dispositivo.
 
 ## Estructura
 
@@ -78,7 +81,8 @@ Un solo módulo Gradle `:app`, paquete `com.lumina.security`. Los paquetes marca
 | --- | --- |
 | `core/model` | `Finding`, `DeviceSnapshot`, severidad, confianza y exposición |
 | `core/rules` | Las once comprobaciones, Kotlin puro |
-| `core/report` | Informe en texto y Markdown del análisis abierto y del historial |
+| `core/apps` | Lista informativa de paquetes visibles. No puntúa |
+| `core/report` | Informe en texto y Markdown del análisis, y el JSON forense |
 | `core/security` | Umbrales, límites del producto y puntuación |
 | `ui` | Actividad, tema y navegación. No es una comprobación |
 | `core/history` | Registro comparable y diferencia entre análisis |

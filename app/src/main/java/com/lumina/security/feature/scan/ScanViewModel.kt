@@ -10,6 +10,8 @@ import com.lumina.security.core.security.RiskScoreCalculator
 import com.lumina.security.domain.HistoryAccessException
 import com.lumina.security.core.apps.AppInventory
 import com.lumina.security.core.apps.AppListFilter
+import com.lumina.security.core.report.ForensicReport
+import com.lumina.security.domain.DeviceSnapshotSource
 import com.lumina.security.domain.LaunchableAppsSource
 import com.lumina.security.domain.ScanDeviceUseCase
 import com.lumina.security.domain.summary
@@ -30,6 +32,9 @@ class ScanViewModel(
     private val history: ScanHistoryStore,
     private val appVersion: String,
     private val launchableApps: LaunchableAppsSource = LaunchableAppsSource { emptyList() },
+    private val deviceSnapshot: DeviceSnapshotSource = DeviceSnapshotSource {
+        throw IllegalStateException("sin lectura")
+    },
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ScanUiState(appVersion = appVersion))
@@ -271,6 +276,45 @@ class ScanViewModel(
 
     fun setRecentInstallsOnly(enabled: Boolean) {
         _uiState.update { it.copy(recentInstallsOnly = enabled) }
+    }
+
+    fun exportForensic() {
+        if (_uiState.value.forensicBusy) return
+        _uiState.update { it.copy(forensicBusy = true, forensicNote = null, forensicExport = null) }
+        viewModelScope.launch {
+            val read = runCatching {
+                withContext(Dispatchers.IO) {
+                    val at = clock()
+                    val body = ForensicReport.render(
+                        ForensicReport.Input(
+                            appVersion = appVersion,
+                            generatedAtEpochMillis = at,
+                            apps = launchableApps.read(),
+                            snapshot = deviceSnapshot.read(),
+                        ),
+                    )
+                    ForensicExport(ForensicReport.fileName(at), body)
+                }
+            }
+            _uiState.update { state ->
+                read.fold(
+                    onSuccess = { export ->
+                        state.copy(forensicBusy = false, forensicExport = export, forensicNote = null)
+                    },
+                    onFailure = {
+                        state.copy(
+                            forensicBusy = false,
+                            forensicExport = null,
+                            forensicNote = "No se pudo armar el informe. No se creó el archivo y no se afirma que el teléfono esté vacío.",
+                        )
+                    },
+                )
+            }
+        }
+    }
+
+    fun consumeForensicExport() {
+        _uiState.update { it.copy(forensicExport = null) }
     }
 
     fun openFindings() {

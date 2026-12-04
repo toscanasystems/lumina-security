@@ -18,11 +18,13 @@ En cada análisis, Lúmina lee estos datos del sistema:
 - Servicios de accesibilidad habilitados.
 - La combinación de opciones de desarrollador con depuración inalámbrica.
 
+La pantalla Aplicaciones, aparte del análisis, lee los paquetes que la visibilidad del sistema devuelve. `<queries>` concede ver las aplicaciones que responden a `MAIN` con categoría `LAUNCHER`: las que tienen icono de inicio, incluidas las que instaló el usuario. No concede el inventario completo y no es `QUERY_ALL_PACKAGES`. Lúmina ve las aplicaciones con icono de inicio. Una aplicación oculta no aparece aquí. Administradores y accesibilidad no usan esa visibilidad: se leen de `DevicePolicyManager` y de `Settings`. De cada paquete visible toma el nombre, la etiqueta, la versión (`versionName` y `versionCode`), el instalador (`getInstallSourceInfo` o `getInstallerPackageName`), la primera instalación, la última actualización, si es de sistema y los permisos ya concedidos de cámara, micrófono, ubicación, contactos, SMS, teléfono y notificaciones. En la fila, cada permiso sale por grupo, no como un recuento. No abre sus archivos ni su contenido. Esa lista no puntúa. Esos nombres no entran al historial. La lista se calcula en el teléfono y no se envía a ningún sitio.
+
 El historial guarda la fecha, la versión de la app, la puntuación visible, la suma interna, el máximo teórico y, por hallazgo, el identificador, la severidad, la confianza, la exposición, el aporte y el valor leído. Ese valor es el dato de la comprobación, por ejemplo el interruptor de desarrollador o la fecha del parche. No incluye nombres de paquete ni sujetos de certificados. En las comprobaciones de notificaciones y de administradores guarda solo el conteo. Un registro anterior, sin ese campo, se sigue leyendo.
 
 ## Qué no lee
 
-Lúmina no lee mensajes, contactos, cámara, micrófono ni ubicación. No lee el contenido de las notificaciones ni de otras aplicaciones, no mira el tráfico de red y no enumera las aplicaciones instaladas. Los nombres de paquete que muestra son solo los que ya figuran como oyentes de notificaciones o como administradores del dispositivo. Esos nombres se ven en el detalle del análisis y no entran al historial.
+Lúmina no lee mensajes, contactos, cámara, micrófono ni ubicación. No lee el contenido de las notificaciones ni de otras aplicaciones y no mira el tráfico de red. No pide `QUERY_ALL_PACKAGES`: la pantalla Aplicaciones muestra los paquetes que `<queries>` deja ver, no el inventario completo del teléfono. Los nombres de paquete de notificaciones, de administradores y de esa lista se ven en la pantalla y no entran al historial.
 
 ## Dónde ocurre el análisis
 
@@ -51,6 +53,21 @@ El archivo lleva la fecha en UTC, la versión de la app, la puntuación visible,
 Los nombres de paquete van solo en la evidencia del hallazgo que los produjo. El informe no lleva rutas del almacenamiento, ni identificadores del teléfono, ni de la persona. El propio texto dice que Lúmina no confirma infecciones ni detecta Pegasus, y que no sustituye una revisión profesional.
 
 Hay tres formatos, todos generados en el dispositivo: texto plano, Markdown y PDF. El PDF lo dibuja la plataforma con `PdfDocument`. No se añade una librería. La acción está en la pantalla del análisis. Lúmina escribe el archivo en su caché para entregarlo al diálogo de compartir del sistema y no lo sube. La caché se reemplaza en la exportación siguiente.
+
+## Informe forense
+
+Acerca de tiene «Exportar para análisis forense». El archivo se llama `lumina-forense-AAAA-MM-DD.json`, se escribe en la caché de la app y se entrega al diálogo de compartir del sistema. No sale del teléfono por sí solo y no se sube a ningún servicio, incluido VirusTotal.
+
+La cabecera del archivo dice: «Este informe sirve para el análisis forense externo con herramientas como MVT de Amnesty International. No confirma ni descarta una infección.»
+
+Qué lleva:
+
+- Las aplicaciones de usuario que `<queries>` deja ver: nombre de paquete, `version_name`, `version_code`, instalador, fechas y los grupos de permisos ya concedidos. El arreglo `packages` usa los campos que MVT lee en `packages.json`: `name`, `installer`, `system` y `third_party`. Si no hay instalador, `installer` es la cadena `null`, que es lo que MVT compara. Para usarlo, ese arreglo se guarda como `packages.json` y se pasa a `mvt-android check-androidqf`. No es una adquisición AndroidQF: no trae hashes, rutas ni copias de APK.
+- Los ajustes que el análisis ya lee: parche de seguridad, bloqueo, opciones de desarrollador, depuración USB e inalámbrica, accesibilidad, administradores y sujetos de certificados de usuario.
+- La fecha de la exportación y la versión de Lúmina.
+- La misma advertencia de alcance: «Lúmina ve las aplicaciones con icono de inicio. Una aplicación oculta no aparece aquí.»
+
+Qué no lleva: contenido de mensajes, contactos ni ubicación, rutas del almacenamiento, identificadores del teléfono, ni los nombres que el historial ya deja fuera. No integra Drozer, Frida ni Nmap. MobSF no corre dentro de la app. La pantalla Aplicaciones cubre el listado; no sustituye a esas herramientas.
 
 ## Puntuación
 

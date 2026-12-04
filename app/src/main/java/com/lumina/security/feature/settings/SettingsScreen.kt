@@ -1,5 +1,6 @@
 package com.lumina.security.feature.settings
 
+import android.content.ActivityNotFoundException
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,10 +12,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.lumina.security.core.history.ScanRecord
+import com.lumina.security.feature.scan.ForensicExport
 import com.lumina.security.core.report.ReportFormat
 import com.lumina.security.core.report.ScanReport
 import com.lumina.security.core.security.ProductLimits
@@ -33,8 +36,23 @@ fun SettingsScreen(
     onRequestHistoryErase: () -> Unit,
     onConfirmHistoryErase: () -> Unit,
     onDismissHistoryErase: () -> Unit,
+    forensicExport: ForensicExport?,
+    forensicBusy: Boolean,
+    forensicNote: String?,
+    onExportForensic: () -> Unit,
+    onExportConsumed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    LaunchedEffect(forensicExport) {
+        val export = forensicExport ?: return@LaunchedEffect
+        try {
+            ReportShare.shareForensic(context, export.fileName, export.body)
+        } catch (_: ActivityNotFoundException) {
+            // El archivo queda en la caché si el sistema no abre el diálogo.
+        }
+        onExportConsumed()
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(24.dp),
@@ -50,19 +68,26 @@ fun SettingsScreen(
             Section(
                 title = "Qué no hace",
                 body = ProductLimits.NOT_A_MALWARE_SCAN +
-                    " No lee mensajes, cámara, micrófono, contactos ni ubicación. No enumera las aplicaciones instaladas.",
+                    " No lee mensajes, cámara, micrófono, contactos ni ubicación. La pantalla Aplicaciones lista los paquetes que la visibilidad declarada deja ver: nombre, instalador, fechas y permisos concedidos por grupo. No lee su contenido, no puntúa y esos nombres no entran al historial.",
             )
         }
         item {
             Section(
                 title = "Privacidad",
-                body = "No hay telemetría, publicidad ni rastreadores. El análisis no sale del dispositivo. ${ProductLimits.HISTORY_NOTE} Desde esta pantalla se puede borrar el historial guardado, el archivo activo y los archivados, después de confirmar. El informe de un análisis se arma en el teléfono, en texto, Markdown o PDF, y solo sale si quien usa el teléfono lo comparte con el diálogo del sistema. La copia de seguridad está desactivada. El único permiso es ACCESS_NETWORK_STATE, normal y concedido al instalar: solo permite ver si la red activa usa transporte VPN. No muestra el tráfico. ${ProductLimits.VPN_ACTIVE_NETWORK_LIMIT}",
+                body = "No hay telemetría, publicidad ni rastreadores. El análisis no sale del dispositivo. ${ProductLimits.HISTORY_NOTE} Desde esta pantalla se puede borrar el historial guardado, el archivo activo y los archivados, después de confirmar. El informe de un análisis se arma en el teléfono, en texto, Markdown o PDF, y solo sale si quien usa el teléfono lo comparte con el diálogo del sistema. El informe forense también se arma aquí y solo sale por ese diálogo. La copia de seguridad está desactivada. El único permiso es ACCESS_NETWORK_STATE, normal y concedido al instalar: solo permite ver si la red activa usa transporte VPN. No muestra el tráfico. ${ProductLimits.VPN_ACTIVE_NETWORK_LIMIT}",
             )
         }
         item {
             Section(
                 title = "Cómo leer un hallazgo",
                 body = "Cada resultado trae severidad, confianza, exposición, evidencia, explicación, corrección y limitaciones. ${ProductLimits.SCORE_NOTE} La suma interna queda en el desglose. Los pesos se revisaron el ${SecurityPolicy.REVIEWED_ON}.",
+            )
+        }
+        item {
+            ForensicSection(
+                busy = forensicBusy,
+                note = forensicNote,
+                onExport = onExportForensic,
             )
         }
         if (historyRecords.isNotEmpty()) {
@@ -113,6 +138,31 @@ fun SettingsScreen(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun ForensicSection(
+    busy: Boolean,
+    note: String?,
+    onExport: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Análisis forense", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "Genera un JSON con las aplicaciones de usuario y los ajustes ya leídos: parche, bloqueo, depuración, accesibilidad, administradores y certificados. El archivo lleva la fecha en el nombre y se entrega al diálogo de compartir. No sale del teléfono por sí solo.",
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        TextButton(onClick = onExport, enabled = !busy) {
+            Text(if (busy) "Preparando el archivo" else "Exportar para análisis forense")
+        }
+        note?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

@@ -23,9 +23,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val scanDevice = ScanDeviceUseCase(
-            AndroidDeviceSnapshotSource(applicationContext),
-        )
+        val snapshotSource = AndroidDeviceSnapshotSource(applicationContext)
+        val scanDevice = ScanDeviceUseCase(snapshotSource)
         val historyCipher = try {
             AesGcmHistoryCipher(AndroidHistoryKey.getOrCreate())
         } catch (error: Exception) {
@@ -44,6 +43,7 @@ class MainActivity : ComponentActivity() {
                         history = history,
                         appVersion = BuildConfig.VERSION_NAME,
                         launchableApps = AndroidLaunchableAppsSource(applicationContext),
+                        deviceSnapshot = snapshotSource,
                     )
                 }
                 LuminaHost(viewModel)

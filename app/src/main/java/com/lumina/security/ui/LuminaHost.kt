@@ -102,6 +102,11 @@ fun LuminaHost(viewModel: ScanViewModel) {
                     onRequestHistoryErase = viewModel::requestHistoryErase,
                     onConfirmHistoryErase = viewModel::confirmHistoryErase,
                     onDismissHistoryErase = viewModel::dismissHistoryErase,
+                    forensicExport = state.forensicExport,
+                    forensicBusy = state.forensicBusy,
+                    forensicNote = state.forensicNote,
+                    onExportForensic = viewModel::exportForensic,
+                    onExportConsumed = viewModel::consumeForensicExport,
                 )
             }
         }
