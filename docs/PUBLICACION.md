@@ -1,4 +1,4 @@
-# Publicar Lúmina 0.7.0
+# Publicar Lúmina 0.7.1
 
 Estos pasos los hace el titular de las cuentas. No registran el dominio ni suben la clave.
 
@@ -42,7 +42,7 @@ Si el remoto ya existe, no repitas `git remote add`.
 
 ## 4. Release del APK
 
-En GitHub, crea una release publicada, no un borrador. Etiqueta `v0.7.0`. Adjunta el archivo con el nombre exacto `lumina.apk`.
+En GitHub, crea una release publicada, no un borrador. Etiqueta `v0.7.1`. Adjunta el archivo con el nombre exacto `lumina.apk`.
 
 Ese nombre hace que el botón de la landing apunte a:
 
